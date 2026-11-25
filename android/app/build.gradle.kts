@@ -26,13 +26,19 @@ android {
     defaultConfig {
         applicationId = "com.halalscan.id"
         minSdk = 26
-        ndk {
-            abiFilters += listOf("arm64-v8a")
-        }
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
         signingConfig = signingConfigs.getByName("release")
+    }
+
+    splits {
+        abi {
+            isEnable = true
+            reset()
+            include("arm64-v8a")
+            isUniversalApk = false
+        }
     }
 
     buildTypes {
