@@ -82,7 +82,9 @@ void main() {
     for (var i = 0; i < 12; i++) {
       await tester.pump(const Duration(milliseconds: 120));
     }
-    expect(tester.takeException(), isNull);
+    final ex = tester.takeException();
+    if (ex != null) debugPrint('STRESS1: $ex');
+    expect(ex, isNull);
   });
 
   testWidgets('textScale 1.3 result', (tester) async {

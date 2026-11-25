@@ -47,14 +47,18 @@ class _AppShellState extends State<AppShell> {
         ),
         child: SafeArea(
           top: false,
-          child: SizedBox(
-            height: 62,
-            child: Row(
-              children: [
-                _tab(0, Icons.home_rounded, 'Beranda'),
-                _scanTab(),
-                _tab(2, Icons.history_rounded, 'Riwayat'),
-              ],
+          child: MediaQuery.withClampedTextScaling(
+            minScaleFactor: 1.0,
+            maxScaleFactor: 1.1,
+            child: SizedBox(
+              height: 62,
+              child: Row(
+                children: [
+                  _tab(0, Icons.home_rounded, 'Beranda'),
+                  _scanTab(),
+                  _tab(2, Icons.history_rounded, 'Riwayat'),
+                ],
+              ),
             ),
           ),
         ),

@@ -30,9 +30,9 @@ class SettingsScreen extends StatelessWidget {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
           children: [
-          const SizedBox(height: 4),
+            const SizedBox(height: 4),
 
-          // ---- status jalur AI ----
+            // ---- status jalur AI ----
           sectionLbl('Jalur AI'),
           const SizedBox(height: 8),
           card(
