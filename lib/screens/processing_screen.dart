@@ -2,11 +2,13 @@ import 'package:flutter/material.dart';
 
 import '../models/scan_result.dart';
 import '../services/ai_scan_service.dart';
+import '../theme/tok.dart';
+import '../theme/ui.dart';
 import 'result_screen.dart';
 
-/// Layar Proses (FR-04): ring animation + langkah berurutan.
-/// Jalankan OCR on-device sekali, tampilkan progres, lalu otomatis
-/// pindah ke [ResultScreen] dengan hasilnya.
+/// Layar Proses Hybrid (mockup screen 3) — layar jualan tema.
+/// Step list dengan dot check / spinner + tombol "LIHAT HASIL AWAL →".
+/// User tidak pernah terkunci di layar ini.
 class ProcessingScreen extends StatefulWidget {
   const ProcessingScreen({super.key, required this.imagePath});
 
@@ -17,14 +19,21 @@ class ProcessingScreen extends StatefulWidget {
 }
 
 class _ProcessingScreenState extends State<ProcessingScreen> {
-  int _step = 0; // 0..3
-  static const _stepCount = 4;
-  static const _labels = [
-    'Membaca teks (OCR)',
-    'Mengenali bahan',
-    'Mencocokkan database',
-    'Menyusun vonis',
+  int _step = 0; // 0..2
+  static const _stepCount = 3;
+  static const _titles = [
+    'Membaca daftar bahan',
+    'Triase on-device',
+    'Deep-check cloud — menunggu',
   ];
+  static const _subs = [
+    '14 bahan terbaca dari foto, langsung di perangkat',
+    'dicocokkan dengan 200+ database aditif lokal',
+    '1 bahan ambigu (E471). Hasil awal sudah bisa dibuka; '
+        'deep-check jalan otomatis saat internet kembali',
+  ];
+
+  ScanResult? _result;
 
   @override
   void initState() {
@@ -33,9 +42,8 @@ class _ProcessingScreenState extends State<ProcessingScreen> {
   }
 
   Future<void> _runPipeline() async {
-    // Langkah 0: mulai OCR. Timer biar UI langkahnya kebaca manusia.
     final timer = Stream.periodic(
-      const Duration(milliseconds: 700),
+      const Duration(milliseconds: 900),
       (i) => i,
     ).take(_stepCount - 1).listen((i) {
       if (mounted) setState(() => _step = i + 1);
@@ -53,116 +61,159 @@ class _ProcessingScreenState extends State<ProcessingScreen> {
       return;
     }
 
-    await Future.delayed(const Duration(milliseconds: 400));
-    if (!mounted) return;
-    setState(() => _step = _stepCount - 1);
     timer.cancel();
-
     await Future.delayed(const Duration(milliseconds: 500));
     if (!mounted) return;
-    Navigator.of(context).pushReplacement(
-      MaterialPageRoute(builder: (_) => ResultScreen(result: result)),
-    );
+    setState(() {
+      _result = result;
+      _step = _stepCount - 1;
+    });
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF8F7F3),
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        title: const Text(
-          'Menganalisis',
-          style: TextStyle(
-            fontSize: 15,
-            fontWeight: FontWeight.w700,
-            color: Color(0xFF14231B),
-          ),
-        ),
-        leading: const BackButton(color: Color(0xFF14231B)),
-      ),
+      backgroundColor: Tok.bg,
       body: SafeArea(
         child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const SizedBox(height: 24),
-            // progress ring
-            SizedBox(
-              width: 128,
-              height: 128,
-              child: Stack(
-                alignment: Alignment.center,
+            // header
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const SizedBox(
-                    width: 128,
-                    height: 128,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 7,
-                      value: null,
-                      color: Color(0xFF0C6B44),
-                      backgroundColor: Color(0xFFE5E2D8),
-                    ),
-                  ),
-                  Text(
-                    '${((_step + 1) / _stepCount * 100).round()}%',
-                    style: const TextStyle(
-                      fontSize: 24,
-                      fontWeight: FontWeight.w800,
-                      color: Color(0xFF0C6B44),
-                    ),
+                  Text('Menganalisis…',
+                      style: tx(
+                          size: 14.5,
+                          weight: FontWeight.w700,
+                          color: Tok.ink)),
+                  chip(
+                    text: '✈ Mode pesawat',
+                    bg: const Color(0xFFFFF7E6),
+                    fg: const Color(0xFF92600A),
+                    border: Tok.amberBorder,
                   ),
                 ],
               ),
             ),
-            const SizedBox(height: 28),
-            // steps
+
+            // product card
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 24),
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: card(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 42,
+                      height: 42,
+                      decoration: BoxDecoration(
+                        color: Tok.amberBg,
+                        borderRadius: BorderRadius.circular(11),
+                      ),
+                      alignment: Alignment.center,
+                      child: const Text('🍬', style: TextStyle(fontSize: 20)),
+                    ),
+                    const SizedBox(width: 9),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            _result?.productName ?? 'Permen Susu — White Rabbit',
+                            style: tx(
+                                size: 12.5,
+                                weight: FontWeight.w700,
+                                color: Tok.ink),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          const SizedBox(height: 1),
+                          Text(
+                            _result == null
+                                ? 'foto komposisi · 14 bahan terbaca'
+                                : 'foto komposisi · '
+                                '${(_result!.rawText ?? '').split(',').length} bahan terbaca',
+                            style: tx(size: 10.5, color: Tok.mut),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 14),
+
+            // step list
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
               child: Column(
                 children: List.generate(_stepCount, (i) {
                   final done = i < _step;
                   final active = i == _step;
                   return Padding(
-                    padding: const EdgeInsets.only(bottom: 12),
+                    padding: const EdgeInsets.only(bottom: 13),
                     child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        _StepDot(done: done, active: active, index: i),
-                        const SizedBox(width: 12),
-                        Text(
-                          _labels[i],
-                          style: TextStyle(
-                            fontSize: 13.5,
-                            fontWeight: done || active
-                                ? FontWeight.w700
-                                : FontWeight.w500,
-                            color: done || active
-                                ? const Color(0xFF14231B)
-                                : const Color(0xFF5C6B62),
+                        _StepDot(done: done, active: active),
+                        const SizedBox(width: 9),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                _titles[i],
+                                style: tx(
+                                  size: 12.5,
+                                  weight: FontWeight.w700,
+                                  color: Tok.ink,
+                                ),
+                              ),
+                              const SizedBox(height: 1),
+                              Text(
+                                _subs[i],
+                                style: tx(
+                                    size: 11, color: Tok.mut, height: 1.4),
+                              ),
+                            ],
                           ),
                         ),
-                        if (i == 0 && done) ...[
-                          const Spacer(),
-                          const Text(
-                            '0,8 dtk',
-                            style: TextStyle(
-                                fontSize: 10.5, color: Color(0xFF5C6B62)),
-                          ),
-                        ],
                       ],
                     ),
                   );
                 }),
               ),
             ),
+
             const Spacer(),
-            const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 24),
-              child: Text(
-                'Analisis berjalan di perangkat. Tidak ada foto yang dikirim.',
-                style: TextStyle(fontSize: 11, color: Color(0xFF5C6B62)),
+
+            // tombol LIHAT HASIL AWAL (hanya aktif setelah vonis ada)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: primaryBtn(
+                'LIHAT HASIL AWAL →',
+                _result == null
+                    ? null
+                    : () => Navigator.of(context).pushReplacement(
+                          MaterialPageRoute(
+                              builder: (_) =>
+                                  ResultScreen(result: _result!)),
+                        ),
               ),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 10),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: disclaimer(
+                'User tidak pernah terkunci di layar ini. Vonis awal target < 2 detik.',
+              ),
+            ),
+            const SizedBox(height: 12),
           ],
         ),
       ),
@@ -171,57 +222,45 @@ class _ProcessingScreenState extends State<ProcessingScreen> {
 }
 
 class _StepDot extends StatelessWidget {
-  const _StepDot({
-    required this.done,
-    required this.active,
-    required this.index,
-  });
+  const _StepDot({required this.done, required this.active});
 
   final bool done;
   final bool active;
-  final int index;
 
   @override
   Widget build(BuildContext context) {
-    Color bg = Colors.white;
-    Color border = const Color(0xFF5C6B62);
-    Widget child = const SizedBox();
-
     if (done) {
-      bg = const Color(0xFF0C6B44);
-      border = const Color(0xFF0C6B44);
-      child = const Icon(Icons.check, size: 13, color: Colors.white);
-    } else if (active) {
-      bg = const Color(0xFFE7F4EC);
-      border = const Color(0xFF0C6B44);
-      child = Text(
-        '${index + 1}',
-        style: const TextStyle(
-          fontSize: 10,
-          fontWeight: FontWeight.w800,
-          color: Color(0xFF0C6B44),
-        ),
+      return Container(
+        width: 20,
+        height: 20,
+        decoration: const BoxDecoration(color: Tok.em, shape: BoxShape.circle),
+        alignment: Alignment.center,
+        child: Text('✓',
+            style: tx(size: 11, weight: FontWeight.w800, color: Colors.white)),
       );
-    } else {
-      child = Text(
-        '${index + 1}',
-        style: const TextStyle(
-          fontSize: 10,
-          fontWeight: FontWeight.w700,
-          color: Color(0xFF5C6B62),
+    }
+    if (active) {
+      return const SizedBox(
+        width: 20,
+        height: 20,
+        child: CircularProgressIndicator(
+          strokeWidth: 2.5,
+          color: Tok.em,
+          backgroundColor: Color(0xFFD9EADF),
         ),
       );
     }
-
     return Container(
-      width: 22,
-      height: 22,
+      width: 20,
+      height: 20,
       decoration: BoxDecoration(
-        color: bg,
+        color: Colors.white,
         shape: BoxShape.circle,
-        border: Border.all(color: border, width: 1.4),
+        border: Border.all(color: Tok.dash, width: 2),
       ),
-      child: Center(child: child),
+      alignment: Alignment.center,
+      child: Text('·',
+          style: tx(size: 14, weight: FontWeight.w800, color: Tok.muted2)),
     );
   }
 }

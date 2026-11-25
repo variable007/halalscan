@@ -2,22 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../services/history_store.dart';
+import '../theme/tok.dart';
+import '../theme/ui.dart';
 import 'manual_input_screen.dart';
 import 'processing_screen.dart';
 import 'result_screen.dart';
 
-/// Layar Kamera (FR-01): ambil foto dari kamera / galeri / ketik manual.
-///
-/// Framing guide + tombol shutter + opsi galeri & ketik manual.
-/// [onCaptured] dipanggil dengan path file foto (null = user batal).
+/// Layar Kamera (mockup screen 2) — panduan framing, shutter, galeri, ketik manual.
 class CameraScreen extends StatefulWidget {
-  const CameraScreen({super.key, this.onCaptured, this.onManualInput});
-
-  /// Dipanggil setelah user jepret / pilih dari galeri. Path null = batal.
-  final void Function(String? imagePath)? onCaptured;
-
-  /// Dipanggil saat user memilih "ketik manual".
-  final VoidCallback? onManualInput;
+  const CameraScreen({super.key});
 
   @override
   State<CameraScreen> createState() => _CameraScreenState();
@@ -33,182 +26,206 @@ class _CameraScreenState extends State<CameraScreen> {
       body: SafeArea(
         child: Column(
           children: [
-            // header
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Row(
-                    children: [
-                      IconButton(
-                        onPressed: () => Navigator.of(context).maybePop(),
-                        icon: const Icon(Icons.arrow_back, color: Colors.white),
-                        padding: EdgeInsets.zero,
-                        constraints: const BoxConstraints(),
-                      ),
-                      const SizedBox(width: 6),
-                      const Text(
-                        'Pindai Komposisi',
-                        style: TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w700,
-                          color: Colors.white,
-                        ),
-                      ),
-                    ],
-                  ),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF232823),
-                      borderRadius: BorderRadius.circular(999),
-                      border: Border.all(color: const Color(0xFF333A33)),
-                    ),
-                    child: const Text(
-                      '⚡ On-device',
-                      style: TextStyle(
-                        fontSize: 10,
-                        fontWeight: FontWeight.w700,
-                        color: Color(0xFFC9CFC6),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-
-            // viewfinder + framing guide
-            Expanded(
-              child: Container(
-                margin: const EdgeInsets.symmetric(horizontal: 14),
-                decoration: BoxDecoration(
-                  color: const Color(0xFF20241F),
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: Stack(
-                  children: [
-                    // tip bar
-                    Positioned(
-                      top: 14,
-                      left: 0,
-                      right: 0,
-                      child: Center(
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                          decoration: BoxDecoration(
-                            color: Colors.black.withValues(alpha: 0.35),
-                            borderRadius: BorderRadius.circular(999),
-                          ),
-                          child: const Text(
-                            'Posisikan daftar komposisi di dalam bingkai',
-                            style: TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w600,
-                              color: Color(0xFFE8EAE4),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                    // dashed frame
-                    Center(
-                      child: Container(
-                        width: 220,
-                        height: 260,
-                        decoration: BoxDecoration(
-                          border: Border.all(
-                            color: Colors.white.withValues(alpha: 0.85),
-                            width: 2,
-                          ),
-                          borderRadius: BorderRadius.circular(14),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-
-            // shutter row
-            Padding(
-              padding: const EdgeInsets.fromLTRB(24, 14, 24, 4),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceAround,
-                children: [
-                  _MiniButton(
-                    icon: Icons.photo_library_outlined,
-                    label: 'galeri',
-                    onTap: () => _pickFromGallery(context),
-                  ),
-                  GestureDetector(
-                    onTap: () => _takePhoto(context),
-                    child: Container(
-                      width: 60,
-                      height: 60,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        border: Border.all(color: Colors.white, width: 3),
-                      ),
-                      child: Container(
-                        margin: const EdgeInsets.all(6),
-                        decoration: const BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: Color(0xFF0C6B44),
-                        ),
-                      ),
-                    ),
-                  ),
-                  _MiniButton(
-                    icon: Icons.keyboard_outlined,
-                    label: 'ketik manual',
-                    onTap: () => _manualInput(context),
-                  ),
-                ],
-              ),
-            ),
-
-            // flash toggle
-            Padding(
-              padding: const EdgeInsets.only(bottom: 10),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  IconButton(
-                    onPressed: () => setState(() => _flashOn = !_flashOn),
-                    icon: Icon(
-                      _flashOn ? Icons.flash_on : Icons.flash_off,
-                      color: _flashOn ? const Color(0xFF0C6B44) : const Color(0xFF7D857D),
-                      size: 20,
-                    ),
-                  ),
-                  const SizedBox(width: 6),
-                  Text(
-                    _flashOn ? 'Flash aktif' : 'Flash mati',
-                    style: const TextStyle(fontSize: 11, color: Color(0xFF7D857D)),
-                  ),
-                ],
-              ),
-            ),
+            _header(),
+            Expanded(child: _viewfinder()),
+            _shutterRow(),
+            _flashToggle(),
           ],
         ),
       ),
     );
   }
 
+  // ---- header ----
+  Widget _header() => Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Row(
+              children: [
+                GestureDetector(
+                  onTap: () => Navigator.of(context).maybePop(),
+                  child: const Icon(Icons.arrow_back,
+                      color: Colors.white, size: 20),
+                ),
+                const SizedBox(width: 8),
+                Text('Pindai Komposisi',
+                    style: tx(
+                        size: 14.5,
+                        weight: FontWeight.w700,
+                        color: Colors.white)),
+              ],
+            ),
+            chip(
+              text: '⚡ On-device',
+              bg: const Color(0xFF232823),
+              fg: const Color(0xFFC9CFC6),
+              border: const Color(0xFF333A33),
+            ),
+          ],
+        ),
+      );
+
+  // ---- viewfinder ----
+  Widget _viewfinder() => Container(
+        margin: const EdgeInsets.symmetric(horizontal: 14),
+        decoration: BoxDecoration(
+          color: const Color(0xFF20241F),
+          borderRadius: BorderRadius.circular(20),
+        ),
+        child: Stack(
+          children: [
+            Center(child: _labelPhoto()),
+            Center(
+              child: CustomPaint(
+                size: const Size(196, 236),
+                painter: _DashedBorderPainter(
+                  color: Colors.white.withValues(alpha: 0.85),
+                  radius: 14,
+                  dashWidth: 6,
+                  dashGap: 4,
+                  strokeWidth: 2,
+                ),
+              ),
+            ),
+            Positioned(
+              top: 12,
+              left: 0,
+              right: 0,
+              child: Center(
+                child: Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: Colors.black.withValues(alpha: 0.35),
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  child: Text(
+                    'Posisikan daftar komposisi di dalam bingkai',
+                    style: tx(
+                        size: 11,
+                        weight: FontWeight.w600,
+                        color: const Color(0xFFE8EAE4)),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+
+  // ---- label komposisi palsu (mockup .label-photo) ----
+  Widget _labelPhoto() => Transform.rotate(
+        angle: -0.035,
+        child: Container(
+          width: 172,
+          padding:
+              const EdgeInsets.symmetric(horizontal: 11, vertical: 10),
+          decoration: BoxDecoration(
+            color: const Color(0xFFF5F1E6),
+            borderRadius: BorderRadius.circular(6),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.45),
+                blurRadius: 24,
+                offset: const Offset(0, 10),
+              ),
+            ],
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text('KOMPOSISI / INGREDIENTS',
+                  style: tx(
+                      size: 9,
+                      weight: FontWeight.w800,
+                      letterSpacing: 1,
+                      color: const Color(0xFF333333))),
+              const SizedBox(height: 4),
+              Text(
+                'Gula, tepung terigu, minyak nabati (mengandung '
+                'antioksidan TBHQ), kakao bubuk, susu bubuk, '
+                'pengemulsi lesitin kedelai (E322), garam, '
+                'perisa sintetik vanila...',
+                style: tx(
+                    size: 6.8,
+                    color: const Color(0xFF555555),
+                    height: 1.55),
+              ),
+              const SizedBox(height: 6),
+              SizedBox(
+                height: 20,
+                width: double.infinity,
+                child: CustomPaint(painter: _BarcodePainter()),
+              ),
+            ],
+          ),
+        ),
+      );
+
+  // ---- shutter row ----
+  Widget _shutterRow() => Padding(
+        padding: const EdgeInsets.fromLTRB(24, 14, 24, 2),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceAround,
+          children: [
+            _MiniButton(
+              icon: Icons.photo_library_outlined,
+              label: 'galeri',
+              onTap: () => _capture(context, ImageSource.gallery),
+            ),
+            GestureDetector(
+              onTap: () => _capture(context, ImageSource.camera),
+              child: Container(
+                width: 56,
+                height: 56,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(color: Colors.white, width: 3),
+                  color: Tok.em,
+                ),
+              ),
+            ),
+            _MiniButton(
+              icon: Icons.keyboard_outlined,
+              label: 'ketik manual',
+              onTap: () => _manualInput(context),
+            ),
+          ],
+        ),
+      );
+
+  // ---- flash toggle ----
+  Widget _flashToggle() => Padding(
+        padding: const EdgeInsets.only(bottom: 8, top: 6),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            GestureDetector(
+              onTap: () => setState(() => _flashOn = !_flashOn),
+              child: Icon(
+                _flashOn ? Icons.flash_on : Icons.flash_off,
+                color: _flashOn ? Tok.em : const Color(0xFF7D857D),
+                size: 18,
+              ),
+            ),
+            const SizedBox(width: 6),
+            Text(
+              _flashOn ? 'Flash aktif' : 'Flash mati',
+              style: tx(size: 11, color: const Color(0xFF7D857D)),
+            ),
+          ],
+        ),
+      );
+
+  // ---- aksi ----
   Future<void> _manualInput(BuildContext context) async {
     await Navigator.of(context).push(
       MaterialPageRoute(builder: (_) => const ManualInputScreen()),
     );
-    if (mounted) setState(() {});
-  }
-
-  Future<void> _takePhoto(BuildContext context) async {
-    await _capture(context, ImageSource.camera);
-  }
-
-  Future<void> _pickFromGallery(BuildContext context) async {
-    await _capture(context, ImageSource.gallery);
+    if (context.mounted) setState(() {});
   }
 
   Future<void> _capture(BuildContext context, ImageSource source) async {
@@ -233,7 +250,6 @@ class _CameraScreenState extends State<CameraScreen> {
   }
 
   Future<void> _runPipeline(BuildContext context, String imagePath) async {
-    // Layar proses → hasil.
     final result = await Navigator.of(context).push(
       MaterialPageRoute(
         builder: (_) => ProcessingScreen(imagePath: imagePath),
@@ -262,22 +278,87 @@ class _MiniButton extends StatelessWidget {
       child: Column(
         children: [
           Container(
-            width: 42,
-            height: 42,
+            width: 38,
+            height: 38,
             decoration: BoxDecoration(
               color: Colors.white,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: const Color(0xFFE5E2D8)),
+              borderRadius: BorderRadius.circular(11),
+              border: Border.all(color: Tok.line),
             ),
-            child: Icon(icon, size: 19, color: const Color(0xFF14231B)),
+            alignment: Alignment.center,
+            child: Icon(icon, size: 19, color: Tok.ink),
           ),
-          const SizedBox(height: 4),
-          Text(
-            label,
-            style: const TextStyle(fontSize: 9.5, color: Color(0xFF5C6B62)),
-          ),
+          const SizedBox(height: 3),
+          Text(label, style: tx(size: 9.5, color: Tok.mut)),
         ],
       ),
     );
   }
+}
+
+/// Border putus-putus (mockup .focus pakai dashed border, Flutter tak punya).
+class _DashedBorderPainter extends CustomPainter {
+  _DashedBorderPainter({
+    required this.color,
+    required this.radius,
+    required this.dashWidth,
+    required this.dashGap,
+    required this.strokeWidth,
+  });
+
+  final Color color;
+  final double radius;
+  final double dashWidth;
+  final double dashGap;
+  final double strokeWidth;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = strokeWidth;
+
+    final rrect = RRect.fromRectAndRadius(
+      Offset.zero & size,
+      Radius.circular(radius),
+    );
+    final path = Path()..addRRect(rrect);
+
+    for (final metric in path.computeMetrics()) {
+      double dist = 0;
+      while (dist < metric.length) {
+        final next = dist + dashWidth;
+        canvas.drawPath(
+          metric.extractPath(dist, next.clamp(0.0, metric.length)),
+          paint,
+        );
+        dist = next + dashGap;
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _DashedBorderPainter old) =>
+      old.color != color || old.strokeWidth != strokeWidth;
+}
+
+/// Barcode pseudo-random (mockup pakai repeating-linear-gradient).
+class _BarcodePainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()..color = const Color(0xFF222222);
+    const widths = [2.0, 1.0, 3.0, 1.0, 2.0, 2.0, 1.0, 3.0];
+    double x = 0;
+    int i = 0;
+    while (x < size.width) {
+      final w = widths[i % widths.length];
+      canvas.drawRect(Rect.fromLTWH(x, 0, w, size.height), paint);
+      x += w + 1.5;
+      i++;
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter old) => false;
 }

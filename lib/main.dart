@@ -1,12 +1,33 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
-import 'package:halalscan/screens/home_screen.dart';
+import 'package:flutter/services.dart';
+import 'package:google_fonts/google_fonts.dart';
+
+import 'screens/home_screen.dart';
+import 'theme/tok.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   // google-services.json menyediakan FirebaseOptions default di Android.
-  await Firebase.initializeApp();
+  await FirebaseInit.ensure();
+  SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
+    statusBarColor: Colors.transparent,
+    statusBarIconBrightness: Brightness.dark,
+  ));
   runApp(const HalalScanApp());
+}
+
+/// Firebase init yang tidak pernah mematikan app saat offline / config rusak.
+class FirebaseInit {
+  static Future<bool> ensure() async {
+    try {
+      await Firebase.initializeApp();
+      return true;
+    } catch (e) {
+      debugPrint('Firebase init gagal (app tetap jalan offline): $e');
+      return false;
+    }
+  }
 }
 
 class HalalScanApp extends StatelessWidget {
@@ -20,10 +41,16 @@ class HalalScanApp extends StatelessWidget {
       theme: ThemeData(
         useMaterial3: true,
         colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF0C6B44),
+          seedColor: Tok.em,
           brightness: Brightness.light,
+        ).copyWith(
+          primary: Tok.em,
+          secondary: Tok.em,
+          surface: Colors.white,
         ),
-        fontFamily: 'PlusJakartaSans',
+        scaffoldBackgroundColor: Tok.bg,
+        fontFamily: GoogleFonts.plusJakartaSans().fontFamily,
+        dividerColor: Tok.line,
       ),
       home: const HomeScreen(),
     );
