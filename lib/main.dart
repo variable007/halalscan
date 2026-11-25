@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-import 'screens/home_screen.dart';
+import 'widgets/app_shell.dart';
 import 'theme/tok.dart';
 
 Future<void> main() async {
@@ -12,7 +12,7 @@ Future<void> main() async {
   await FirebaseInit.ensure();
   SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
     statusBarColor: Colors.transparent,
-    statusBarIconBrightness: Brightness.dark,
+    statusBarIconBrightness: Brightness.light,
   ));
   runApp(const HalalScanApp());
 }
@@ -52,7 +52,7 @@ class HalalScanApp extends StatelessWidget {
         fontFamily: GoogleFonts.plusJakartaSans().fontFamily,
         dividerColor: Tok.line,
       ),
-      home: const HomeScreen(),
+      home: const AppShell(),
     );
   }
 }

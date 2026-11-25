@@ -13,6 +13,7 @@ class ScanResult {
   final bool cloudDone;
   final String? rawText;
   final bool perluCloud;
+  final String? country;
 
   ScanResult({
     required this.timestamp,
@@ -25,6 +26,7 @@ class ScanResult {
     this.cloudDone = false,
     this.rawText,
     this.perluCloud = false,
+    this.country,
   });
 
   String statusLabel() {

@@ -23,7 +23,7 @@ TextStyle tx({
     );
 
 /// Label kecil uppercase (mis. "JALUR AI AKTIF", "BAHAN KRITIS").
-TextStyle lblStyle({Color color = Tok.muted2}) => tx(
+TextStyle lblStyle({Color color = Tok.inkMute}) => tx(
       size: 9.5,
       weight: FontWeight.w800,
       letterSpacing: 1.2,
@@ -53,15 +53,15 @@ Widget chip({
 
 Widget pill(String text, ScanStatus status) {
   final (bg, fg) = switch (status) {
-    ScanStatus.aman => (Tok.grnBg, Tok.grnT),
-    ScanStatus.cekLanjut => (Tok.amberBg, Tok.amberT),
-    ScanStatus.berisiko => (Tok.redBg, Tok.redT),
+    ScanStatus.aman => (Tok.safeSoft, Tok.safe),
+    ScanStatus.cekLanjut => (Tok.warnSoft, Tok.warnInk),
+    ScanStatus.berisiko => (Tok.dangerSoft, Tok.danger),
   };
   return chip(text: text, bg: bg, fg: fg, fontSize: 9.5);
 }
 
 /// Label section uppercase.
-Widget sectionLbl(String text, {Color color = Tok.muted2}) =>
+Widget sectionLbl(String text, {Color color = Tok.inkMute}) =>
     Text(text.toUpperCase(), style: lblStyle(color: color));
 
 /// Card putih dengan border netral.
@@ -83,12 +83,13 @@ Widget card({
       child: child,
     );
 
-/// Tombol primary (emerald).
+/// Tombol primary (emerald, gradient sesuai referensi).
 Widget primaryBtn(
   String text,
   VoidCallback? onTap, {
-  double radius = 14,
-  EdgeInsets padding = const EdgeInsets.symmetric(vertical: 13),
+  double radius = 16,
+  EdgeInsets padding = const EdgeInsets.symmetric(vertical: 16),
+  IconData? icon,
 }) =>
     GestureDetector(
       onTap: onTap,
@@ -96,21 +97,32 @@ Widget primaryBtn(
         width: double.infinity,
         padding: padding,
         decoration: BoxDecoration(
-          color: Tok.em,
+          gradient: const LinearGradient(
+            begin: Alignment.centerLeft,
+            end: Alignment.centerRight,
+            colors: [Tok.emLight, Tok.emBright],
+          ),
           borderRadius: BorderRadius.circular(radius),
           boxShadow: [
             BoxShadow(
-              color: Tok.em.withValues(alpha: 0.25),
-              blurRadius: 16,
+              color: Tok.em.withValues(alpha: 0.28),
+              blurRadius: 18,
               offset: const Offset(0, 8),
             ),
           ],
         ),
-        child: Center(
-          child: Text(
-            text,
-            style: tx(size: 14, weight: FontWeight.w800, color: Colors.white),
-          ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            if (icon != null) ...[
+              Icon(icon, size: 20, color: Colors.white),
+              const SizedBox(width: 8),
+            ],
+            Text(
+              text,
+              style: tx(size: 15, weight: FontWeight.w800, color: Colors.white),
+            ),
+          ],
         ),
       ),
     );
@@ -123,7 +135,7 @@ Widget disclaimer(String text) => Container(
       ),
       child: Text(
         text,
-        style: tx(size: 9.5, color: Tok.muted2, height: 1.45),
+        style: tx(size: 9.5, color: Tok.inkMute, height: 1.45),
       ),
     );
 

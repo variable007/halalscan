@@ -9,7 +9,9 @@ import 'camera_screen.dart';
 import 'history_screen.dart';
 import 'result_screen.dart';
 
-/// Beranda (mockup screen 1) — CTA tunggal + status jalur + terakhir dipindai.
+/// Beranda — sesuai referensi:
+/// header hijau (greeting + logo + ikon), CTA hijau besar "PINDAI",
+/// stats 2 kolom (Produk dipindai / Perlu dicek), Pindaian terakhir.
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
 
@@ -20,6 +22,7 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   List<ScanResult> _recent = [];
   int _total = 0;
+  int _needReview = 0;
 
   @override
   void initState() {
@@ -33,6 +36,8 @@ class _HomeScreenState extends State<HomeScreen> {
     setState(() {
       _recent = all.take(2).toList();
       _total = all.length;
+      _needReview =
+          all.where((r) => r.status != ScanStatus.aman || r.perluCloud).length;
     });
   }
 
@@ -45,191 +50,237 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return SafeArea(
-      bottom: false,
-      child: RefreshIndicator(
-        onRefresh: _refresh,
-        child: ListView(
-          physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.only(bottom: 12),
+    return Scaffold(
+      backgroundColor: Tok.bg,
+      body: SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _topBar(),
             _header(),
-            const SizedBox(height: 12),
-            _greeting(),
             const SizedBox(height: 14),
-            _scanCta(),
-            const SizedBox(height: 12),
-            _aiPathCard(),
-            const SizedBox(height: 12),
+            _statsRow(),
+            const SizedBox(height: 18),
             _recentSection(),
-            const SizedBox(height: 12),
+            const SizedBox(height: 16),
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
+              padding: const EdgeInsets.symmetric(horizontal: Tok.pad),
               child: disclaimer(
                 'HalalScan adalah alat skrining awal, bukan penentu status halal. '
                 'Cek sertifikasi resmi BPJPH untuk kepastian.',
               ),
             ),
+            const SizedBox(height: 12),
           ],
         ),
       ),
     );
   }
 
-  // ---- status bar palsu (09.41 · 5G ▂▄▆) ----
-  Widget _topBar() => Padding(
-        padding: const EdgeInsets.fromLTRB(16, 6, 16, 0),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text('09.41',
-                style: tx(size: 10.5, weight: FontWeight.w600, color: Tok.muted2)),
-            Text('5G ▂▄▆',
-                style: tx(size: 10.5, weight: FontWeight.w600, color: Tok.muted2)),
-          ],
-        ),
-      );
-
-  // ---- logo + chip offline ----
-  Widget _header() => Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Row(
-              children: [
-                Container(
-                  width: 25,
-                  height: 25,
-                  decoration: BoxDecoration(
-                    gradient: Tok.gradient,
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  alignment: Alignment.center,
-                  child: Text('✓',
-                      style: tx(
-                          size: 14,
-                          weight: FontWeight.w800,
-                          color: Colors.white)),
-                ),
-                const SizedBox(width: 7),
-                Text('HalalScan',
-                    style:
-                        tx(size: 16.5, weight: FontWeight.w800, color: Tok.ink)),
-              ],
-            ),
-            chip(
-              text: '✈ Offline — tetap bisa',
-              bg: const Color(0xFFFFF7E6),
-              fg: const Color(0xFF92600A),
-              border: Tok.amberBorder,
-            ),
-          ],
-        ),
-      );
-
-  // ---- greeting ----
-  Widget _greeting() => Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text('Assalamu’alaikum 👋',
-                style: tx(size: 12, color: Tok.mut, height: 1.5)),
-            const SizedBox(height: 2),
-            Text('Mau cek produk apa hari ini?',
-                style: tx(size: 13.5, weight: FontWeight.w700, color: Tok.ink)),
-          ],
-        ),
-      );
-
-  // ---- CTA scan (emerald gradient) ----
-  Widget _scanCta() => GestureDetector(
-        onTap: _openScanner,
-        child: Container(
-          width: double.infinity,
-          margin: const EdgeInsets.symmetric(horizontal: 16),
-          padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 14),
-          decoration: BoxDecoration(
-            gradient: Tok.gradient,
-            borderRadius: BorderRadius.circular(20),
-            boxShadow: [
-              BoxShadow(
-                color: Tok.emDeep.withValues(alpha: 0.25),
-                blurRadius: 20,
-                offset: const Offset(0, 10),
-              ),
-            ],
-          ),
-          child: Column(
-            children: [
-              Container(
-                width: 52,
-                height: 52,
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.16),
-                  shape: BoxShape.circle,
-                  border: Border.all(
-                    color: Colors.white.withValues(alpha: 0.45),
-                    width: 1.5,
-                  ),
-                ),
-                alignment: Alignment.center,
-                child: const Text('📷', style: TextStyle(fontSize: 24)),
-              ),
-              const SizedBox(height: 8),
-              Text('PINDAI KOMPOSISI',
-                  style: tx(
-                      size: 16.5,
-                      weight: FontWeight.w800,
-                      color: Colors.white,
-                      letterSpacing: 0.3)),
-              const SizedBox(height: 3),
-              Text('foto daftar bahan di kemasan',
-                  style: tx(
-                      size: 11,
-                      color: Colors.white.withValues(alpha: 0.82))),
-            ],
+  // ---- header hijau ----
+  Widget _header() => Container(
+        width: double.infinity,
+        padding: const EdgeInsets.fromLTRB(
+            Tok.pad, 14, Tok.pad, 26),
+        decoration: const BoxDecoration(
+          gradient: Tok.headerGradient,
+          borderRadius: BorderRadius.only(
+            bottomLeft: Radius.circular(26),
+            bottomRight: Radius.circular(26),
           ),
         ),
-      );
-
-  // ---- jalur AI aktif ----
-  Widget _aiPathCard() => Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        child: card(
+        child: SafeArea(
+          bottom: false,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              sectionLbl('Jalur AI aktif'),
-              const SizedBox(height: 6),
-              _pathRow('🟢 On-device', 'SIAP · OFFLINE'),
-              const SizedBox(height: 5),
-              _pathRow('☁️ Deep-check', 'MENUNGGU INTERNET'),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Row(
+                    children: [
+                      Container(
+                        width: 28,
+                        height: 28,
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.18),
+                          borderRadius: BorderRadius.circular(9),
+                        ),
+                        alignment: Alignment.center,
+                        child: Text('✓',
+                            style: tx(
+                                size: 15,
+                                weight: FontWeight.w800,
+                                color: Colors.white)),
+                      ),
+                      const SizedBox(width: 8),
+                      Text('HalalScan',
+                          style: tx(
+                              size: 16.5,
+                              weight: FontWeight.w800,
+                              color: Colors.white)),
+                    ],
+                  ),
+                  GestureDetector(
+                    onTap: _openScanner,
+                    child: Container(
+                      padding: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.16),
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(Icons.notifications_none,
+                          size: 20, color: Colors.white),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 18),
+              Text('Assalamu’alaikum, Rina 👋',
+                  style: tx(
+                      size: 12.5,
+                      color: Colors.white.withValues(alpha: 0.82))),
+              const SizedBox(height: 3),
+              Text(
+                'Pindai label komposisi, ketahui risiko halalnya\ndalam hitungan detik.',
+                style: tx(
+                  size: 17,
+                  weight: FontWeight.w800,
+                  color: Colors.white,
+                  height: 1.35,
+                ),
+              ),
+              const SizedBox(height: 18),
+              // CTA besar
+              GestureDetector(
+                onTap: _openScanner,
+                child: Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(vertical: 22),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.14),
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(
+                      color: Colors.white.withValues(alpha: 0.32),
+                      width: 1.2,
+                    ),
+                  ),
+                  child: Column(
+                    children: [
+                      Container(
+                        width: 54,
+                        height: 54,
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.22),
+                          shape: BoxShape.circle,
+                        ),
+                        alignment: Alignment.center,
+                        child: const Icon(Icons.document_scanner_outlined,
+                            size: 28, color: Colors.white),
+                      ),
+                      const SizedBox(height: 8),
+                      Text('PINDAI',
+                          style: tx(
+                              size: 17,
+                              weight: FontWeight.w800,
+                              color: Colors.white,
+                              letterSpacing: 1.4)),
+                      const SizedBox(height: 2),
+                      Text('Ketuk untuk memindai komposisi',
+                          style: tx(
+                              size: 11.5,
+                              color:
+                                  Colors.white.withValues(alpha: 0.8))),
+                    ],
+                  ),
+                ),
+              ),
             ],
           ),
         ),
       );
 
-  Widget _pathRow(String label, String badge) => Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Text(label, style: tx(size: 12.5, color: Tok.ink)),
-          chip(text: badge, bg: Tok.pathBg, fg: Tok.mut, fontSize: 9.5),
-        ],
+  // ---- stats 2 kolom ----
+  Widget _statsRow() => Padding(
+        padding: const EdgeInsets.symmetric(horizontal: Tok.pad),
+        child: Row(
+          children: [
+            Expanded(
+              child: _statCard(
+                value: '$_total',
+                label: 'Produk dipindai',
+                icon: Icons.inventory_2_outlined,
+                color: Tok.emSolid,
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: _statCard(
+                value: '$_needReview',
+                label: 'Perlu dicek',
+                icon: Icons.error_outline,
+                color: Tok.warnInk,
+              ),
+            ),
+          ],
+        ),
       );
 
-  // ---- terakhir dipindai ----
+  Widget _statCard({
+    required String value,
+    required String label,
+    required IconData icon,
+    required Color color,
+  }) =>
+      Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: Tok.card,
+          borderRadius: BorderRadius.circular(Tok.radiusSm),
+          border: Border.all(color: Tok.line),
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 32,
+              height: 32,
+              decoration: BoxDecoration(
+                color: color.withValues(alpha: 0.12),
+                borderRadius: BorderRadius.circular(9),
+              ),
+              alignment: Alignment.center,
+              child: Icon(icon, size: 18, color: color),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(value,
+                      style: tx(
+                          size: 20, weight: FontWeight.w800, color: Tok.ink)),
+                  Text(label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: tx(size: 10.5, color: Tok.inkMute)),
+                ],
+              ),
+            ),
+          ],
+        ),
+      );
+
+  // ---- pindaian terakhir ----
   Widget _recentSection() => Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16),
+        padding: const EdgeInsets.symmetric(horizontal: Tok.pad),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                sectionLbl('Terakhir dipindai'),
+                Text('Pindaian terakhir',
+                    style: tx(size: 13.5, weight: FontWeight.w800,
+                        color: Tok.ink)),
                 if (_total > 2)
                   GestureDetector(
                     onTap: () => Navigator.of(context).push(
@@ -238,23 +289,39 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                     child: Text('Lihat semua',
                         style: tx(
-                            size: 10.5,
+                            size: 11,
                             weight: FontWeight.w700,
-                            color: Tok.em)),
+                            color: Tok.emSolid)),
                   ),
               ],
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 10),
             if (_recent.isEmpty)
-              card(
-                child: Text(
-                  'Belum ada riwayat. Mulai dengan PINDAI KOMPOSISI di atas.',
-                  style: tx(size: 11.5, color: Tok.mut),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(20),
+                decoration: BoxDecoration(
+                  color: Tok.card,
+                  borderRadius: BorderRadius.circular(Tok.radiusSm),
+                  border: Border.all(color: Tok.line),
+                ),
+                child: Column(
+                  children: [
+                    const Icon(Icons.document_scanner_outlined,
+                        size: 34, color: Tok.inkMute),
+                    const SizedBox(height: 8),
+                    Text('Belum ada riwayat',
+                        style: tx(size: 13, weight: FontWeight.w700,
+                            color: Tok.ink)),
+                    const SizedBox(height: 2),
+                    Text('Mulai dengan tombol PINDAI di atas.',
+                        style: tx(size: 11, color: Tok.inkMute)),
+                  ],
                 ),
               )
             else
               ..._recent.map((r) => Padding(
-                    padding: const EdgeInsets.only(bottom: 8),
+                    padding: const EdgeInsets.only(bottom: 9),
                     child: ScanTile(
                       result: r,
                       onTap: () => Navigator.of(context).push(

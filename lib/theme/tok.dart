@@ -1,46 +1,99 @@
 import 'package:flutter/material.dart';
 
-/// Design tokens — disalin persis dari mockup-halalscan.html (:root).
+/// Design tokens extracted from the reference mockup (pixel-sampled).
 class Tok {
   Tok._();
 
-  // Emerald (halal / segar / terpercaya)
-  static const em = Color(0xFF0C6B44);
-  static const emDeep = Color(0xFF084C31);
-  static const emTint = Color(0xFFE7F4EC);
-  static const emLight = Color(0xFF0E7A4F);
+  // ── Core brand ────────────────────────────────────────────────
+  /// Deep header green (#068061-ish, sampled 5,125,90)
+  static const em = Color(0xFF068061);
 
-  // Netral
-  static const ink = Color(0xFF14231B);
-  static const mut = Color(0xFF5C6B62);
-  static const bg = Color(0xFFF8F7F3);
-  static const line = Color(0xFFE5E2D8);
-  static const muted2 = Color(0xFF9AA39C);
-  static const dash = Color(0xFFD8D4C6);
+  /// CTA / button green gradient start (#0A9A6A)
+  static const emLight = Color(0xFF0CA86E);
 
-  // Amber (perlu cek)
-  static const amberT = Color(0xFFB45309);
-  static const amberBg = Color(0xFFFEF3C7);
-  static const amberBorder = Color(0xFFF0D9A8);
+  /// CTA gradient end (#11B982)
+  static const emBright = Color(0xFF14B986);
 
-  // Merah (berisiko)
+  /// Solid accent (tombol, active tab) — sampel (5,151,106)
+  static const emSolid = Color(0xFF059769);
+
+  /// Soft mint tint for chips/bg (sampel 235,255,245)
+  static const emSoft = Color(0xFFEEFBF5);
+
+  /// Legacy alias kept for compatibility
+  static const emDeep = Color(0xFF04543D);
+  static const emTint = Color(0xFFEEFBF5);
+
+  // ── Surfaces ──────────────────────────────────────────────────
+  /// Page background (sampel 245,250,246)
+  static const bg = Color(0xFFF5FAF6);
+
+  /// Card / sheet white
+  static const card = Color(0xFFFFFFFF);
+
+  /// Muted field background
+  static const field = Color(0xFFF1F5F2);
+
+  static const line = Color(0xFFE3EBE6);
+
+  // ── Text ──────────────────────────────────────────────────────
+  static const ink = Color(0xFF10221C);
+  static const mut = Color(0xFF5C6B64);
+  static const inkSoft = Color(0xFF5C6B64);
+  static const inkMute = Color(0xFF8C9A93);
+
+  // ── Verdict ───────────────────────────────────────────────────
+  /// BERISIKO red
+  static const danger = Color(0xFFD34844);
+  static const dangerSoft = Color(0xFFFDEDEC);
   static const redT = Color(0xFFB91C1C);
   static const redBg = Color(0xFFFDE8E8);
   static const redBorder = Color(0xFFF5C2C2);
 
-  // Hijau (aman)
+  /// CEK LANJUT amber (sampel 251,190,37)
+  static const warn = Color(0xFFFBBE25);
+  static const warnSoft = Color(0xFFFFF7E3);
+  static const warnInk = Color(0xFF8A5A00);
+  static const amberT = Color(0xFFB45309);
+  static const amberBg = Color(0xFFFFF3CD);
+  static const amberBorder = Color(0xFFF0D9A8);
+
+  /// AMAN green
+  static const safe = Color(0xFF0FA36C);
+  static const safeSoft = Color(0xFFE9FBF2);
   static const grnT = Color(0xFF15803D);
   static const grnBg = Color(0xFFE3F6E9);
   static const grnBorder = Color(0xFFB7E4C7);
   static const grnIcon = Color(0xFF22A35B);
 
-  // Path (netral)
+  // ── Layout ────────────────────────────────────────────────────
+  static const pad = 20.0;
+  static const radius = 18.0;
+  static const radiusSm = 12.0;
+  static const tap = 56.0;
   static const pathBg = Color(0xFFEFF1EC);
+  static const dash = Color(0xFFD8D4C6);
 
-  static const gradient = LinearGradient(
+  static const shadow = [
+    BoxShadow(
+      color: Color(0x0F0A2E22),
+      blurRadius: 18,
+      offset: Offset(0, 6),
+    ),
+  ];
+
+  static const shadowSoft = [
+    BoxShadow(
+      color: Color(0x080A2E22),
+      blurRadius: 10,
+      offset: Offset(0, 2),
+    ),
+  ];
+
+  /// Header green gradient (home header)
+  static const headerGradient = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [emLight, emDeep],
-    stops: [0.0, 0.9],
+    colors: [Color(0xFF067455), Color(0xFF0B9A72)],
   );
 }

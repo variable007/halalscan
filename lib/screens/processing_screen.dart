@@ -260,7 +260,7 @@ class _StepDot extends StatelessWidget {
       ),
       alignment: Alignment.center,
       child: Text('·',
-          style: tx(size: 14, weight: FontWeight.w800, color: Tok.muted2)),
+          style: tx(size: 14, weight: FontWeight.w800, color: Tok.inkMute)),
     );
   }
 }

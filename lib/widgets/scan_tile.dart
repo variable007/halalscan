@@ -4,110 +4,177 @@ import '../models/scan_result.dart';
 import '../theme/tok.dart';
 import '../theme/ui.dart';
 
-/// Baris hasil pindai — dipakai Beranda & Riwayat (mockup: .row.card + .thumb + .pill).
+/// Baris hasil pindai — dipakai Beranda & Riwayat.
+/// Referensi: kartu putih, thumb rounded, nama produk bold, subline
+/// "10.24 · Korea Selatan", pill status kanan, chevron.
 class ScanTile extends StatelessWidget {
   const ScanTile({
     super.key,
     required this.result,
     this.onTap,
     this.hideChevron = false,
+    this.showCountry = true,
   });
 
   final ScanResult result;
   final VoidCallback? onTap;
   final bool hideChevron;
+  final bool showCountry;
 
   @override
   Widget build(BuildContext context) {
     final r = result;
 
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: Tok.line),
-        ),
-        child: Row(
-          children: [
-            // thumb
-            Container(
-              width: 42,
-              height: 42,
-              decoration: BoxDecoration(
-                color: _thumbBg(r),
-                borderRadius: BorderRadius.circular(11),
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(Tok.radiusSm),
+        child: Container(
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: Tok.card,
+            borderRadius: BorderRadius.circular(Tok.radiusSm),
+            border: Border.all(color: Tok.line),
+          ),
+          child: Row(
+            children: [
+              // thumb
+              Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  color: _thumbBg(r),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                alignment: Alignment.center,
+                child: Text(_emoji(r), style: const TextStyle(fontSize: 21)),
               ),
-              alignment: Alignment.center,
-              child: Text(_emoji(r), style: const TextStyle(fontSize: 20)),
-            ),
-            const SizedBox(width: 9),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    r.productName ?? 'Produk tanpa nama',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: tx(
-                        size: 12.5, weight: FontWeight.w700, color: Tok.ink),
-                  ),
-                  const SizedBox(height: 1),
-                  Text(
-                    '${_relTime(r.timestamp)} · ${_pathLabel(r)}',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: tx(size: 10.5, color: Tok.mut),
-                  ),
-                ],
+              const SizedBox(width: 11),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      r.productName ?? 'Produk tanpa nama',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: tx(
+                        size: 13.5,
+                        weight: FontWeight.w700,
+                        color: Tok.ink,
+                      ),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      _subline(r),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: tx(size: 11, color: Tok.inkMute),
+                    ),
+                  ],
+                ),
               ),
-            ),
-            const SizedBox(width: 6),
-            pill(r.statusLabel(), r.status),
-          ],
+              const SizedBox(width: 6),
+              StatusPill(status: r.status),
+              if (!hideChevron) ...[
+                const SizedBox(width: 2),
+                const Icon(Icons.chevron_right,
+                    size: 18, color: Tok.inkMute),
+              ],
+            ],
+          ),
         ),
       ),
     );
   }
 
-  String _pathLabel(ScanResult r) {
-    if (r.isOnDevicePath) {
-      return r.perluCloud ? 'On-device → Cloud' : 'On-device';
-    }
-    return 'Cloud';
+  String _subline(ScanResult r) {
+    final t = _clock(r.timestamp);
+    final c = r.country;
+    if (showCountry && c != null && c.isNotEmpty) return '$t · $c';
+    return t;
   }
+
+  String _clock(DateTime d) {
+    final now = DateTime.now();
+    final hh = d.hour.toString().padLeft(2, '0');
+    final mm = d.minute.toString().padLeft(2, '0');
+    final stamp = '$hh.$mm';
+    final today = DateTime(now.year, now.month, now.day);
+    final day = DateTime(d.year, d.month, d.day);
+    if (day == today) return stamp;
+    if (today.difference(day).inDays == 1) return 'Kemarin, $stamp';
+    return '${d.day} ${_month(d.month)}, $stamp';
+  }
+
+  String _month(int m) => const [
+        'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun',
+        'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des',
+      ][m - 1];
 
   Color _thumbBg(ScanResult r) {
     switch (r.status) {
       case ScanStatus.aman:
-        return const Color(0xFFE7F4EC);
+        return Tok.safeSoft;
       case ScanStatus.cekLanjut:
-        return const Color(0xFFFEF3C7);
+        return Tok.warnSoft;
       case ScanStatus.berisiko:
-        return const Color(0xFFFDE8E8);
+        return Tok.dangerSoft;
     }
   }
 
   String _emoji(ScanResult r) {
     final t = (r.productName ?? '').toLowerCase();
-    if (t.contains('mie') || t.contains('noodle')) return '🍜';
-    if (t.contains('sosis') || t.contains('bacon')) return '🥓';
+    if (t.contains('mie') || t.contains('ramen') || t.contains('noodle')) {
+      return '🍜';
+    }
+    if (t.contains('gummy') || t.contains('permen')) return '🍬';
+    if (t.contains('rumput laut') || t.contains('keripik')) return '🍘';
+    if (t.contains('wafer') || t.contains('cokelat')) return '🍫';
+    if (t.contains('pie') || t.contains('biskuit') || t.contains('cookie')) {
+      return '🍪';
+    }
+    if (t.contains('susu')) return '🥛';
     if (t.contains('jus') || t.contains('minum')) return '🧃';
-    if (t.contains('biskuit') || t.contains('cookie')) return '🍪';
-    if (t.contains('kopi')) return '🍫';
-    return '🍬';
+    return '🍪';
   }
+}
 
-  String _relTime(DateTime t) {
-    final d = DateTime.now().difference(t);
-    if (d.inMinutes < 1) return 'baru saja';
-    if (d.inMinutes < 60) return '${d.inMinutes} mnt lalu';
-    if (d.inHours < 24) return 'hari ini';
-    if (d.inDays == 1) return 'kemarin';
-    return '${d.inDays} hari lalu';
+/// Pill status — AMAN / CEK LANJUT / BERISIKO
+class StatusPill extends StatelessWidget {
+  const StatusPill({super.key, required this.status, this.big = false});
+
+  final ScanStatus status;
+  final bool big;
+
+  @override
+  Widget build(BuildContext context) {
+    final (bg, fg, label) = switch (status) {
+      ScanStatus.aman => (Tok.safeSoft, Tok.safe, 'AMAN'),
+      ScanStatus.cekLanjut => (Tok.warnSoft, Tok.warnInk, 'CEK LANJUT'),
+      ScanStatus.berisiko => (Tok.dangerSoft, Tok.danger, 'BERISIKO'),
+    };
+
+    return Container(
+      padding: EdgeInsets.symmetric(
+        horizontal: big ? 12 : 9,
+        vertical: big ? 6 : 4,
+      ),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(99),
+      ),
+      child: Text(
+        label,
+        style: tx(
+          size: big ? 11 : 9.5,
+          weight: FontWeight.w800,
+          color: fg,
+          letterSpacing: 0.3,
+        ),
+      ),
+    );
   }
 }
