@@ -28,10 +28,10 @@ class _ResultScreenState extends State<ResultScreen> {
   Widget build(BuildContext context) {
     final r = widget.result;
 
-    final (verdictColor, verdictIcon) = switch (r.status) {
-      ScanStatus.aman => (Tok.safe, Icons.check_rounded),
-      ScanStatus.cekLanjut => (Tok.warnInk, Icons.help_outline),
-      ScanStatus.berisiko => (Tok.danger, Icons.priority_high_rounded),
+    final (verdictColor, verdictIcon, verdictInk) = switch (r.status) {
+      ScanStatus.aman => (Tok.safe, Icons.check_rounded, Colors.white),
+      ScanStatus.cekLanjut => (Tok.warn, Icons.help_outline, Tok.warnInk),
+      ScanStatus.berisiko => (Tok.danger, Icons.priority_high_rounded, Colors.white),
     };
 
     final flagged = r.issues
@@ -86,16 +86,12 @@ class _ResultScreenState extends State<ResultScreen> {
                     padding: const EdgeInsets.symmetric(
                         horizontal: 16, vertical: 14),
                     decoration: BoxDecoration(
-                      color: r.status == ScanStatus.cekLanjut
-                          ? Tok.warn
-                          : r.status == ScanStatus.berisiko
-                              ? Tok.danger
-                              : Tok.safe,
+                      color: verdictColor,
                       borderRadius: BorderRadius.circular(Tok.radiusSm),
                     ),
                     child: Row(
                       children: [
-                        Icon(verdictIcon, size: 26, color: Colors.white),
+                        Icon(verdictIcon, size: 26, color: verdictInk),
                         const SizedBox(width: 12),
                         Expanded(
                           child: Column(
@@ -105,15 +101,14 @@ class _ResultScreenState extends State<ResultScreen> {
                                   style: tx(
                                       size: 15,
                                       weight: FontWeight.w800,
-                                      color: Colors.white,
+                                      color: verdictInk,
                                       letterSpacing: 0.8)),
                               const SizedBox(height: 2),
                               Text(
                                 _verdictDesc(r, flagged.length),
                                 style: tx(
                                     size: 11.5,
-                                    color: Colors.white.withValues(
-                                        alpha: 0.92)),
+                                    color: verdictInk.withValues(alpha: 0.85)),
                               ),
                             ],
                           ),

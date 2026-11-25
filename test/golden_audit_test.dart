@@ -39,7 +39,7 @@ void main() {
     }
   });
 
-  Future<void> _pumpApp(WidgetTester tester) async {
+  Future<void> pumpApp(WidgetTester tester) async {
     SharedPreferences.setMockInitialValues({});
     await HistoryStore.instance.clear();
     tester.view.physicalSize = const Size(1170, 2532);
@@ -53,13 +53,13 @@ void main() {
   }
 
   testWidgets('golden: home', (tester) async {
-    await _pumpApp(tester);
+    await pumpApp(tester);
     await expectLater(
         find.byType(HalalScanApp), matchesGoldenFile('goldens/home.png'));
   });
 
   testWidgets('golden: history empty', (tester) async {
-    await _pumpApp(tester);
+    await pumpApp(tester);
     // switch to Riwayat tab via bottom bar
     await tester.tap(find.text('Riwayat').last);
     for (var i = 0; i < 12; i++) {
@@ -70,7 +70,7 @@ void main() {
   });
 
   testWidgets('golden: history with data + groups', (tester) async {
-    await _pumpApp(tester);
+    await pumpApp(tester);
     final now = DateTime.now();
     await HistoryStore.instance.add(ScanResult(
       timestamp: now,
@@ -110,7 +110,7 @@ void main() {
   });
 
   testWidgets('golden: result cek-lanjut', (tester) async {
-    await _pumpApp(tester);
+    await pumpApp(tester);
     final r = ScanResult(
       timestamp: DateTime(2026, 11, 12, 10, 24),
       productName: 'Choco Pie Korea',

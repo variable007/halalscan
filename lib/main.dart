@@ -10,10 +10,6 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   // google-services.json menyediakan FirebaseOptions default di Android.
   await FirebaseInit.ensure();
-  SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
-    statusBarColor: Colors.transparent,
-    statusBarIconBrightness: Brightness.light,
-  ));
   runApp(const HalalScanApp());
 }
 
@@ -35,7 +31,13 @@ class HalalScanApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: const SystemUiOverlayStyle(
+        statusBarColor: Colors.transparent,
+        statusBarIconBrightness: Brightness.dark,
+        statusBarBrightness: Brightness.light,
+      ),
+      child: MaterialApp(
       title: 'HalalScan',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
@@ -53,6 +55,7 @@ class HalalScanApp extends StatelessWidget {
         dividerColor: Tok.line,
       ),
       home: const AppShell(),
+      ),
     );
   }
 }

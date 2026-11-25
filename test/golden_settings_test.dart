@@ -5,7 +5,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:halalscan/main.dart';
 import 'package:halalscan/screens/settings_screen.dart';
 import 'package:halalscan/theme/tok.dart';
 

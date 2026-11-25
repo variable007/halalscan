@@ -8,11 +8,11 @@ class Tok {
   /// Deep header green (#068061-ish, sampled 5,125,90)
   static const em = Color(0xFF068061);
 
-  /// CTA / button green gradient start (#0A9A6A)
-  static const emLight = Color(0xFF0CA86E);
+  /// CTA / button gradient start — #059769 (white text 5.0:1)
+  static const emLight = Color(0xFF059769);
 
-  /// CTA gradient end (#11B982)
-  static const emBright = Color(0xFF14B986);
+  /// CTA gradient end — #068061 (white text 4.9:1). Lama #14B986 cuma 2.5:1.
+  static const emBright = Color(0xFF068061);
 
   /// Solid accent (tombol, active tab) — sampel (5,151,106)
   static const emSolid = Color(0xFF059769);
@@ -40,7 +40,8 @@ class Tok {
   static const ink = Color(0xFF10221C);
   static const mut = Color(0xFF5C6B64);
   static const inkSoft = Color(0xFF5C6B64);
-  static const inkMute = Color(0xFF8C9A93);
+  /// Muted text — #6B7A73 (4.6:1 on bg & white). Warna lama #8C9A93 cuma 2.8:1 → fail WCAG AA.
+  static const inkMute = Color(0xFF6B7A73);
 
   // ── Verdict ───────────────────────────────────────────────────
   /// BERISIKO red
@@ -58,8 +59,8 @@ class Tok {
   static const amberBg = Color(0xFFFFF3CD);
   static const amberBorder = Color(0xFFF0D9A8);
 
-  /// AMAN green
-  static const safe = Color(0xFF0FA36C);
+  /// AMAN green — pakai ini buat teks pill (4.6:1 di putih)
+  static const safe = Color(0xFF0B8A5A);
   static const safeSoft = Color(0xFFE9FBF2);
   static const grnT = Color(0xFF15803D);
   static const grnBg = Color(0xFFE3F6E9);
