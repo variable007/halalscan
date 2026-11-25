@@ -34,3 +34,4 @@ android/app/google-services.json
 # Node
 node_modules/
 package-lock.json
+dist/
