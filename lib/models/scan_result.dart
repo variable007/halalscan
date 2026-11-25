@@ -1,0 +1,74 @@
+import 'package:flutter/material.dart';
+
+enum ScanStatus { aman, cekLanjut, berisiko }
+
+class ScanResult {
+  final DateTime timestamp;
+  final String? productName;
+  final ScanStatus status;
+  final List<IngredientIssue> issues;
+  final double confidence;
+  final bool isOnDevicePath;
+  final String? cloudExplanation;
+  final bool cloudDone;
+  final String? rawText;
+  final bool perluCloud;
+
+  ScanResult({
+    required this.timestamp,
+    this.productName,
+    required this.status,
+    required this.issues,
+    required this.confidence,
+    required this.isOnDevicePath,
+    this.cloudExplanation,
+    this.cloudDone = false,
+    this.rawText,
+    this.perluCloud = false,
+  });
+
+  String statusLabel() {
+    switch (status) {
+      case ScanStatus.aman:
+        return 'AMAN';
+      case ScanStatus.cekLanjut:
+        return 'CEK LANJUT';
+      case ScanStatus.berisiko:
+        return 'BERISIKO';
+    }
+  }
+
+  Color statusColor() {
+    switch (status) {
+      case ScanStatus.aman:
+        return const Color(0xFF15803D);
+      case ScanStatus.cekLanjut:
+        return const Color(0xFFB45309);
+      case ScanStatus.berisiko:
+        return const Color(0xFFB91C1C);
+    }
+  }
+
+  Color statusBg() {
+    switch (status) {
+      case ScanStatus.aman:
+        return const Color(0xFFE3F6E9);
+      case ScanStatus.cekLanjut:
+        return const Color(0xFFFEF3C7);
+      case ScanStatus.berisiko:
+        return const Color(0xFFFDE8E8);
+    }
+  }
+}
+
+class IngredientIssue {
+  final String name;
+  final String reason;
+  final ScanStatus issueStatus;
+
+  IngredientIssue({
+    required this.name,
+    required this.reason,
+    required this.issueStatus,
+  });
+}

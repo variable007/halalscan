@@ -1,0 +1,36 @@
+# Flutter/Dart
+.dart_tool/
+.packages
+.pub-cache/
+.pub/
+build/
+.flutter-plugins
+.flutter-plugins-dependencies
+
+# Android
+android/.gradle/
+android/local.properties
+android/key.properties
+*.iml
+
+# iOS
+ios/Pods/
+ios/.symlinks/
+
+# IDE
+.idea/
+.vscode/
+
+# Keystore (jangan di-commit!)
+android/app/*.jks
+android/app/*.keystore
+
+# Google services (api key)
+android/app/google-services.json
+
+# Hermes/scratch
+*.log
+
+# Node
+node_modules/
+package-lock.json

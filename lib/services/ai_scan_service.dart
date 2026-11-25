@@ -1,0 +1,145 @@
+import 'package:flutter/foundation.dart';
+import 'package:google_mlkit_text_recognition/google_mlkit_text_recognition.dart';
+
+import '../data/additive_data.dart';
+import '../models/scan_result.dart';
+
+/// Layanan analisis AI hybrid (FR-02, FR-04, FR-05).
+///
+/// Pipeline on-device:
+/// 1. ML Kit Text Recognition v2 → teks OCR dari foto.
+/// 2. Pemecah bahan + pencocokan [kAdditives] → vonis triase instan.
+/// 3. Vonis + keyakinan + penanda perluCloud → [ScanResult].
+///
+/// Cloud deep-check (FR-05) dipanggil terpisah via [cloudDeepCheck].
+class AiScanService {
+  AiScanService._();
+  static final AiScanService instance = AiScanService._();
+
+  final TextRecognizer _recognizer =
+      TextRecognizer(script: TextRecognitionScript.latin);
+
+  /// OCR foto komposisi lalu triase on-device.
+  Future<ScanResult> scanImagePath(String imagePath) async {
+    final input = InputImage.fromFilePath(imagePath);
+    final recognized = await _recognizer.processImage(input);
+    return scanFromText(recognized.text);
+  }
+
+  /// Triase dari teks mentah (hasil OCR atau ketik manual).
+  ScanResult scanFromText(String rawText) {
+    final cleaned = _cleanText(rawText);
+    final ingredients = _splitIngredients(cleaned);
+
+    var worst = 0; // 0 aman, 1 cek lanjut, 2 berisiko
+    final issues = <IngredientIssue>[];
+    var known = 0;
+
+    for (final ing in ingredients) {
+      final hit = _matchAdditive(ing);
+      if (hit == null) continue;
+      known++;
+      if (hit.kategori == 'berisiko') {
+        worst = 2;
+        issues.add(IngredientIssue(
+          name: ing,
+          reason: hit.catatan,
+          issueStatus: ScanStatus.berisiko,
+        ));
+      } else if (hit.kategori == 'syubhat') {
+        if (worst < 2) worst = 1;
+        issues.add(IngredientIssue(
+          name: ing,
+          reason: hit.catatan,
+          issueStatus: ScanStatus.cekLanjut,
+        ));
+      }
+    }
+
+    // Bahan tak dikenal cukup banyak → turunkan keyakinan, dorong ke cloud.
+    final unknown = ingredients.length - known;
+    if (unknown >= 3 && worst < 2) worst = 1;
+
+    final status = worst == 2
+        ? ScanStatus.berisiko
+        : worst == 1
+            ? ScanStatus.cekLanjut
+            : ScanStatus.aman;
+
+    final confidence = ingredients.isEmpty
+        ? 0.30
+        : (0.45 + 0.5 * known / ingredients.length).clamp(0.30, 0.95);
+
+    final perluCloud = status != ScanStatus.aman || confidence < 0.70;
+
+    return ScanResult(
+      timestamp: DateTime.now(),
+      productName: _guessProductName(rawText),
+      status: status,
+      confidence: confidence,
+      issues: issues,
+      isOnDevicePath: true,
+      cloudDone: false,
+      perluCloud: perluCloud,
+      rawText: cleaned,
+    );
+  }
+
+  /// Cloud deep-check (FR-05) via Firebase AI Logic / Gemini.
+  /// Return penjelasan awam, atau null kalau offline/gagal.
+  /// Stub aman: alur offline tidak pernah crash.
+  Future<String?> cloudDeepCheck(String ingredientsText) async {
+    try {
+      // TODO(FR-05): panggil Gemini via FirebaseAI di sini
+      // (butuh firebase_options.dart + App Check aktif).
+      debugPrint('cloudDeepCheck: stub, belum terhubung cloud');
+      return null;
+    } catch (e) {
+      debugPrint('cloudDeepCheck error: $e');
+      return null;
+    }
+  }
+
+  // ---- helpers ----
+
+  String _cleanText(String raw) {
+    var t = raw.replaceAll('\r', '');
+    t = t.replaceAll(RegExp(r'[^\S\n]+'), ' ');
+    return t.trim();
+  }
+
+  List<String> _splitIngredients(String text) {
+    final normalized = text
+        .replaceAll('\n', ',')
+        .replaceAll(';', ',')
+        .replaceAll(RegExp(r'\b(dan|and)\b', caseSensitive: false), ',');
+    return normalized
+        .split(',')
+        .map((s) => s.trim())
+        .map((s) => s.replaceAll(RegExp(r'^[\-\*\d\.\)\s]+'), '').trim())
+        .where((s) => s.length >= 2 && s.length <= 60)
+        .toList();
+  }
+
+  Additive? _matchAdditive(String ingredient) {
+    final lower = ingredient.toLowerCase();
+    for (final a in kAdditives) {
+      if (a.kode != '-' && lower.contains(a.kode.toLowerCase())) return a;
+      if (lower.contains(a.namaId.toLowerCase())) return a;
+      if (lower.contains(a.namaEn.toLowerCase())) return a;
+    }
+    return null;
+  }
+
+  String? _guessProductName(String raw) {
+    for (final line in raw.split('\n')) {
+      final t = line.trim();
+      if (t.length >= 3 && t.length <= 40 && !t.contains(',')) return t;
+    }
+    return null;
+  }
+
+  void dispose() {
+    _recognizer.close();
+  }
+}
