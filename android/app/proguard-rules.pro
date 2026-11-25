@@ -16,3 +16,11 @@
 # Flutter plugin registration (reflection)
 -keep class io.flutter.plugin.** { *; }
 -keep class io.flutter.embedding.** { *; }
+
+# Flutter Play Store split (dynamic feature) — optional dependency.
+-dontwarn com.google.android.play.core.**
+-keep class com.google.android.play.core.** { *; }
+
+# Remaining generic supressions (R8 strictness)
+-dontwarn java.lang.invoke.**
+-dontwarn javax.annotation.**
