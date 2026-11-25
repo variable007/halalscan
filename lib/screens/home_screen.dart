@@ -8,6 +8,7 @@ import '../widgets/scan_tile.dart';
 import 'camera_screen.dart';
 import 'history_screen.dart';
 import 'result_screen.dart';
+import 'settings_screen.dart';
 
 /// Beranda — sesuai referensi:
 /// header hijau (greeting + logo + ikon), CTA hijau besar "PINDAI",
@@ -121,14 +122,17 @@ class _HomeScreenState extends State<HomeScreen> {
                     ],
                   ),
                   GestureDetector(
-                    onTap: _openScanner,
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute(
+                          builder: (_) => const SettingsScreen()),
+                    ),
                     child: Container(
                       padding: const EdgeInsets.all(8),
                       decoration: BoxDecoration(
                         color: Colors.white.withValues(alpha: 0.16),
                         shape: BoxShape.circle,
                       ),
-                      child: const Icon(Icons.notifications_none,
+                      child: const Icon(Icons.settings_outlined,
                           size: 20, color: Colors.white),
                     ),
                   ),

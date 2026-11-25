@@ -231,7 +231,8 @@ class _HistoryScreenState extends State<HistoryScreen> {
       );
     }
 
-    return Padding(
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
       padding: const EdgeInsets.symmetric(horizontal: Tok.pad),
       child: Row(
         children: [

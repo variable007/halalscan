@@ -10,15 +10,27 @@ class SettingsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SafeArea(
-      child: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
-        children: [
-          Text(
-            'Pengaturan',
-            style: tx(size: 17, weight: FontWeight.w800, color: Tok.ink),
-          ),
-          const SizedBox(height: 14),
+    return Scaffold(
+      backgroundColor: Tok.bg,
+      appBar: AppBar(
+        backgroundColor: Tok.bg,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back_ios_new, size: 18, color: Tok.ink),
+          onPressed: () => Navigator.of(context).maybePop(),
+        ),
+        title: Text(
+          'Pengaturan',
+          style: tx(size: 16, weight: FontWeight.w800, color: Tok.ink),
+        ),
+      ),
+      body: SafeArea(
+        top: false,
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+          children: [
+          const SizedBox(height: 4),
 
           // ---- status jalur AI ----
           sectionLbl('Jalur AI'),
@@ -79,6 +91,7 @@ class SettingsScreen extends StatelessWidget {
             ),
           ),
         ],
+        ),
       ),
     );
   }
