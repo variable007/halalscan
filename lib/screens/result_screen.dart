@@ -198,7 +198,7 @@ class _ResultScreenState extends State<ResultScreen> {
                     ),
                   const SizedBox(height: 12),
 
-                  // ---- cloud explanation ----
+                  // ---- cloud explanation / pending hint ----
                   if (r.cloudExplanation != null) ...[
                     Container(
                       padding: const EdgeInsets.all(13),
@@ -232,6 +232,35 @@ class _ResultScreenState extends State<ResultScreen> {
                                   size: 12,
                                   color: Tok.ink,
                                   height: 1.55)),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                  ]
+                  else if (r.perluCloud && !r.cloudDone) ...[
+                    Container(
+                      padding: const EdgeInsets.all(13),
+                      decoration: BoxDecoration(
+                        color: Tok.warnSoft,
+                        borderRadius: BorderRadius.circular(Tok.radiusSm),
+                      ),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const SizedBox(
+                            width: 14,
+                            height: 14,
+                            child: CircularProgressIndicator(
+                                strokeWidth: 2, color: Tok.warnInk),
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(t('result.cloudPending'),
+                                style: tx(
+                                    size: 11.5,
+                                    color: Tok.warnInk,
+                                    height: 1.45)),
+                          ),
                         ],
                       ),
                     ),

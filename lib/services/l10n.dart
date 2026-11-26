@@ -119,6 +119,9 @@ const Map<String, String> _strings = {
   'result.flagged': 'Flagged ingredients',
   'result.checked': 'Ingredients checked',
   'result.safeOthers': '{n} other ingredients detected safe',
+  'result.cloudPending':
+      'Getting an AI explanation for the flagged ingredients… If this takes '
+      'long, check your connection. The on-device verdict is already final.',
   'result.cloud': 'Gemini Cloud Analysis',
   'result.composition': 'Composition',
   'result.save': 'Save to History',

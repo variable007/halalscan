@@ -167,7 +167,7 @@ class _ProcessingScreenState extends State<ProcessingScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            _result?.productName ?? 'Permen Susu — White Rabbit',
+                            _result?.productName ?? 'Milk Candy — White Rabbit',
                             style: tx(
                                 size: 12.5,
                                 weight: FontWeight.w700,
@@ -178,9 +178,9 @@ class _ProcessingScreenState extends State<ProcessingScreen> {
                           const SizedBox(height: 1),
                           Text(
                             _result == null
-                                ? 'foto komposisi · 14 bahan terbaca'
-                                : 'foto komposisi · '
-                                '${(_result!.rawText ?? '').split(',').length} bahan terbaca',
+                                ? 'ingredients photo · 14 items read'
+                                : 'NUTRITION INFORMATION · '
+                                '${(_result!.rawText ?? '').split(',').length} items read',
                             style: tx(size: 10.5, color: Tok.mut),
                           ),
                         ],
