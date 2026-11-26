@@ -15,6 +15,14 @@ void main() {
     for (var i = 0; i < 15; i++) {
       await tester.pump(const Duration(milliseconds: 200));
     }
+    // First run lands on onboarding — skip to the shell.
+    final skip = find.text('Skip');
+    if (skip.evaluate().isNotEmpty) {
+      await tester.tap(skip.last);
+      for (var i = 0; i < 12; i++) {
+        await tester.pump(const Duration(milliseconds: 120));
+      }
+    }
   }
 
   testWidgets('LAYOUT: nav bar bottom, body visible, fab centered', (tester) async {
@@ -41,11 +49,11 @@ void main() {
     // 3. body content actually rendered (Beranda title visible)
     expect(find.text('HalalScan'), findsOneWidget,
         reason: 'brand wordmark must render in header');
-    expect(find.text('Beranda'), findsWidgets);
-    expect(find.text('Riwayat'), findsWidgets);
+    expect(find.text('Home'), findsWidgets);
+    expect(find.text('History'), findsWidgets);
 
     // 4. scan FAB is horizontally centered
-    final scanLabels = find.text('Pindai');
+    final scanLabels = find.text('Scan');
     expect(scanLabels, findsWidgets, reason: 'scan label must exist');
     final rect = tester.getRect(scanLabels.first);
     final frac = rect.center.dx / 390;
@@ -58,7 +66,7 @@ void main() {
 
   testWidgets('LAYOUT: history tab renders content, not empty', (tester) async {
     await pumpApp(tester);
-    await tester.tap(find.text('Riwayat').last);
+    await tester.tap(find.text('History').last);
     for (var i = 0; i < 12; i++) {
       await tester.pump(const Duration(milliseconds: 120));
     }

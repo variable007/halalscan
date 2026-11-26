@@ -184,12 +184,14 @@ class _ResultScreenState extends State<ResultScreen> {
                           Icon(Icons.check_circle_outline,
                               size: 16, color: Tok.safe),
                           const SizedBox(width: 6),
-                          Text(
-                            t.f('result.safeOthers', {'n': '$safeTotal'}),
-                            style: tx(
-                                size: 12,
-                                weight: FontWeight.w600,
-                                color: Tok.inkSoft),
+                          Expanded(
+                            child: Text(
+                              t.f('result.safeOthers', {'n': '$safeTotal'}),
+                              style: tx(
+                                  size: 12,
+                                  weight: FontWeight.w600,
+                                  color: Tok.inkSoft),
+                            ),
                           ),
                         ],
                       ),
@@ -215,11 +217,13 @@ class _ResultScreenState extends State<ResultScreen> {
                               Icon(Icons.auto_awesome,
                                   size: 15, color: Tok.emSolid),
                               const SizedBox(width: 6),
-                              Text(t('result.cloud'),
-                                  style: tx(
-                                      size: 11,
-                                      weight: FontWeight.w800,
-                                      color: Tok.emSolid)),
+                              Expanded(
+                                child: Text(t('result.cloud'),
+                                    style: tx(
+                                        size: 11,
+                                        weight: FontWeight.w800,
+                                        color: Tok.emSolid)),
+                              ),
                             ],
                           ),
                           const SizedBox(height: 7),

@@ -19,6 +19,8 @@ class SplashScreen extends StatefulWidget {
 
 class _SplashScreenState extends State<SplashScreen> {
   double _progress = 0;
+  Timer? _ticker;
+  Timer? _finalDelay;
 
   @override
   void initState() {
@@ -26,10 +28,17 @@ class _SplashScreenState extends State<SplashScreen> {
     _warmUp();
   }
 
+  @override
+  void dispose() {
+    _ticker?.cancel();
+    _finalDelay?.cancel();
+    super.dispose();
+  }
+
   /// Smooth progress towards ~90% while init runs; completes when done.
   Future<void> _warmUp() async {
     // Ease the bar up to 90% over ~1.2s regardless of init speed.
-    final ticker = Timer.periodic(const Duration(milliseconds: 60), (_) {
+    _ticker = Timer.periodic(const Duration(milliseconds: 60), (_) {
       if (!mounted) return;
       setState(() => _progress = (_progress + 0.07).clamp(0.0, 0.90));
     });
@@ -41,11 +50,14 @@ class _SplashScreenState extends State<SplashScreen> {
     } catch (_) {}
 
     await Future.delayed(const Duration(milliseconds: 1400));
-    ticker.cancel();
+    _ticker?.cancel();
     if (!mounted) return;
     setState(() => _progress = 1.0);
-    await Future.delayed(const Duration(milliseconds: 250));
+    _finalDelay = Timer(const Duration(milliseconds: 250), _continue);
+  }
 
+  Future<void> _continue() async {
+    if (!mounted) return;
     final onboarded = await OnboardingGate.isOnboarded();
     if (!mounted) return;
     Navigator.of(context).pushReplacement(MaterialPageRoute(

@@ -78,7 +78,9 @@ class ScanTile extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 6),
-              StatusPill(status: r.status),
+              // Flexible so a long pill label never overflows the Row
+              // at large text scales.
+              Flexible(child: StatusPill(status: r.status)),
               if (!hideChevron) ...[
                 const SizedBox(width: 2),
                 const Icon(Icons.chevron_right,
@@ -165,17 +167,21 @@ class StatusPill extends StatelessWidget {
         horizontal: big ? 12 : 9,
         vertical: big ? 6 : 4,
       ),
+      constraints: const BoxConstraints(maxWidth: 110),
       decoration: BoxDecoration(
         color: bg,
         borderRadius: BorderRadius.circular(99),
       ),
-      child: Text(
-        label,
-        style: tx(
-          size: big ? 11 : 9.5,
-          weight: FontWeight.w800,
-          color: fg,
-          letterSpacing: 0.3,
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Text(
+          label,
+          style: tx(
+            size: big ? 11 : 9.5,
+            weight: FontWeight.w800,
+            color: fg,
+            letterSpacing: 0.3,
+          ),
         ),
       ),
     );

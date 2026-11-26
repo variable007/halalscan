@@ -60,8 +60,12 @@ void main() {
 
   testWidgets('golden: history empty', (tester) async {
     await pumpApp(tester);
-    // switch to Riwayat tab via bottom bar
-    await tester.tap(find.text('Riwayat').last);
+    // Splash → onboarding (first run) → skip to shell, then open History tab.
+    await tester.tap(find.text('Skip').last);
+    for (var i = 0; i < 12; i++) {
+      await tester.pump(const Duration(milliseconds: 120));
+    }
+    await tester.tap(find.text('History').last);
     for (var i = 0; i < 12; i++) {
       await tester.pump(const Duration(milliseconds: 120));
     }
@@ -71,6 +75,10 @@ void main() {
 
   testWidgets('golden: history with data + groups', (tester) async {
     await pumpApp(tester);
+    await tester.tap(find.text('Skip').last);
+    for (var i = 0; i < 12; i++) {
+      await tester.pump(const Duration(milliseconds: 120));
+    }
     final now = DateTime.now();
     await HistoryStore.instance.add(ScanResult(
       timestamp: now,
@@ -101,7 +109,7 @@ void main() {
       isOnDevicePath: true,
       country: 'Jepang',
     ));
-    await tester.tap(find.text('Riwayat').last);
+    await tester.tap(find.text('History').last);
     for (var i = 0; i < 12; i++) {
       await tester.pump(const Duration(milliseconds: 120));
     }
