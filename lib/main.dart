@@ -8,7 +8,7 @@ import 'theme/tok.dart';
 import 'widgets/splash_screen.dart';
 
 /// App Check debug token (surfaced in Settings → About for console registration).
-String? gAppCheckDebugToken;
+final ValueNotifier<String?> gAppCheckDebugToken = ValueNotifier(null);
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -31,7 +31,7 @@ class FirebaseInit {
       // Surface the debug token so it can be registered in the console
       // without adb (Settings → About → Debug token).
       FirebaseAppCheck.instance.onTokenChange.listen((token) {
-        gAppCheckDebugToken = token;
+        gAppCheckDebugToken.value = token;
         debugPrint('App Check debug token: $token');
       });
       return true;
