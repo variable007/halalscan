@@ -7,6 +7,9 @@ import 'services/user_profile.dart';
 import 'theme/tok.dart';
 import 'widgets/splash_screen.dart';
 
+/// App Check debug token (surfaced in Settings → About for console registration).
+String? gAppCheckDebugToken;
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await UserProfile.instance.load();
@@ -25,6 +28,12 @@ class FirebaseInit {
       await FirebaseAppCheck.instance.activate(
         providerAndroid: const AndroidDebugProvider(),
       );
+      // Surface the debug token so it can be registered in the console
+      // without adb (Settings → About → Debug token).
+      FirebaseAppCheck.instance.onTokenChange.listen((token) {
+        gAppCheckDebugToken = token;
+        debugPrint('App Check debug token: $token');
+      });
       return true;
     } catch (e) {
       debugPrint('Firebase init failed (app keeps running offline): $e');

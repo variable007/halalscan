@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../services/history_store.dart';
 import '../services/l10n.dart';
 import '../services/user_profile.dart';
 import '../theme/tok.dart';
 import '../theme/ui.dart';
+import '../main.dart' show gAppCheckDebugToken;
 
 /// Settings — grouped sections: General, AI paths, Data, About.
 class SettingsScreen extends StatefulWidget {
@@ -175,7 +177,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                               width: 26, height: 26, fit: BoxFit.cover),
                         ),
                         const SizedBox(width: 8),
-                        Text('HalalScan v1.0.3',
+                        Text('HalalScan v1.0.5',
                             style: tx(
                                 size: 12.5,
                                 weight: FontWeight.w700,
@@ -187,6 +189,58 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       t('settings.about'),
                       style: tx(size: 11, color: Tok.mut, height: 1.45),
                     ),
+                    if (gAppCheckDebugToken != null) ...[
+                      const SizedBox(height: 10),
+                      Container(
+                        padding: const EdgeInsets.all(8),
+                        decoration: BoxDecoration(
+                          color: Tok.bg,
+                          borderRadius: BorderRadius.circular(8),
+                          border: Border.all(color: Tok.line),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text('App Check debug token',
+                                style: tx(
+                                    size: 10,
+                                    weight: FontWeight.w800,
+                                    color: Tok.mut)),
+                            const SizedBox(height: 4),
+                            Text(gAppCheckDebugToken!,
+                                style: tx(size: 10, color: Tok.inkSoft),
+                                maxLines: 3,
+                                overflow: TextOverflow.ellipsis),
+                            const SizedBox(height: 6),
+                            GestureDetector(
+                              onTap: () async {
+                                await Clipboard.setData(ClipboardData(
+                                    text: gAppCheckDebugToken!));
+                                if (!context.mounted) return;
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  const SnackBar(
+                                      content: Text(
+                                          'Debug token copied to clipboard')),
+                                );
+                              },
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 10, vertical: 6),
+                                decoration: BoxDecoration(
+                                  color: Tok.em,
+                                  borderRadius: BorderRadius.circular(6),
+                                ),
+                                child: Text('Copy token',
+                                    style: tx(
+                                        size: 10.5,
+                                        weight: FontWeight.w800,
+                                        color: Colors.white)),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
                   ],
                 ),
               ),
