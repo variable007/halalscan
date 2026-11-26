@@ -7,7 +7,6 @@ import '../services/l10n.dart';
 import '../theme/tok.dart';
 import '../theme/ui.dart';
 
-/// App shell: 3-tab nav bawah — Beranda | [PINDAI] | Riwayat.
 /// Pengaturan dipindah ke ikon gear di header Beranda (low-frequency).
 class AppShell extends StatefulWidget {
   const AppShell({super.key});
@@ -21,21 +20,17 @@ class _AppShellState extends State<AppShell> {
 
   @override
   Widget build(BuildContext context) {
-    // Rebuild saat bahasa berganti supaya label tab ikut berubah.
-    return AnimatedBuilder(
-      animation: L10n.instance,
-      builder: (context, _) => Scaffold(
-        backgroundColor: Tok.bg,
-        body: IndexedStack(
-          index: _idx,
-          children: const [
-            HomeScreen(),
-            CameraScreen(),
-            HistoryScreen(),
-          ],
-        ),
-        bottomNavigationBar: _tabBar(),
+    return Scaffold(
+      backgroundColor: Tok.bg,
+      body: IndexedStack(
+        index: _idx,
+        children: const [
+          HomeScreen(),
+          CameraScreen(),
+          HistoryScreen(),
+        ],
       ),
+      bottomNavigationBar: _tabBar(),
     );
   }
 

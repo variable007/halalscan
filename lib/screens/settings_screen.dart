@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 
+import '../services/history_store.dart';
 import '../services/l10n.dart';
 import '../services/user_profile.dart';
 import '../theme/tok.dart';
 import '../theme/ui.dart';
 
-/// Layar Pengaturan: bahasa (ID/EN), nama sapaan, status jalur AI, privasi.
+/// Settings — grouped sections: General, AI paths, Data, About.
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
 
@@ -31,215 +32,242 @@ class _SettingsScreenState extends State<SettingsScreen> {
   @override
   Widget build(BuildContext context) {
     return AnimatedBuilder(
-      animation: Listenable.merge([L10n.instance, UserProfile.instance]),
-      builder: (context, _) {
-        final lang = L10n.instance.lang;
-        return Scaffold(
+      animation: UserProfile.instance,
+      builder: (context, _) => Scaffold(
+        backgroundColor: Tok.bg,
+        appBar: AppBar(
           backgroundColor: Tok.bg,
-          appBar: AppBar(
-            backgroundColor: Tok.bg,
-            surfaceTintColor: Colors.transparent,
-            elevation: 0,
-            leading: IconButton(
-              icon: const Icon(Icons.arrow_back_ios_new,
-                  size: 18, color: Tok.ink),
-              onPressed: () => Navigator.of(context).maybePop(),
-            ),
-            title: Text(
-              t('settings.title'),
-              style: tx(size: 16, weight: FontWeight.w800, color: Tok.ink),
-            ),
+          surfaceTintColor: Colors.transparent,
+          elevation: 0,
+          leading: IconButton(
+            icon: const Icon(Icons.arrow_back_ios_new,
+                size: 18, color: Tok.ink),
+            onPressed: () => Navigator.of(context).maybePop(),
           ),
-          body: SafeArea(
-            top: false,
-            child: ListView(
-              padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
-              children: [
-                const SizedBox(height: 4),
+          title: Text(
+            t('settings.title'),
+            style: tx(size: 16, weight: FontWeight.w800, color: Tok.ink),
+          ),
+        ),
+        body: SafeArea(
+          top: false,
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+            children: [
+              const SizedBox(height: 4),
 
-                // ---- bahasa ----
-                sectionLbl(t('settings.langSection')),
-                const SizedBox(height: 8),
-                card(
-                  padding: const EdgeInsets.all(12),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          for (final l in AppLang.values) ...[
-                            Expanded(
-                              child: _langOption(
-                                lang: l,
-                                active: lang == l,
-                              ),
-                            ),
-                            if (l != AppLang.values.last)
-                              const SizedBox(width: 8),
-                          ],
-                        ],
-                      ),
-                      const SizedBox(height: 9),
-                      Text(
-                        t('settings.langDesc'),
-                        style: tx(size: 10.5, color: Tok.mut, height: 1.4),
-                      ),
-                    ],
-                  ),
+              // ── General ──────────────────────────────────────────
+              sectionLbl('General'),
+              const SizedBox(height: 8),
+              card(
+                padding: const EdgeInsets.all(4),
+                child: Column(
+                  children: [
+                    _tile(
+                      icon: Icons.person_outline_rounded,
+                      title: t('settings.nameSection'),
+                      sub: UserProfile.instance.hasName
+                          ? UserProfile.instance.name
+                          : t('settings.nameHint'),
+                      onTap: _editName,
+                    ),
+                    const Divider(height: 1, indent: 52),
+                    _tile(
+                      icon: Icons.public_rounded,
+                      title: 'Country',
+                      sub: UserProfile.instance.country,
+                      onTap: _pickCountry,
+                    ),
+                    const Divider(height: 1, indent: 52),
+                    _tile(
+                      icon: Icons.language_rounded,
+                      title: 'Language',
+                      sub: 'English',
+                      trailing: chip(
+                          text: 'DEFAULT',
+                          bg: Tok.emSoft,
+                          fg: Tok.emSolid,
+                          fontSize: 8.5),
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 16),
+              ),
+              const SizedBox(height: 16),
 
-                // ---- nama sapaan ----
-                sectionLbl(t('settings.nameSection')),
-                const SizedBox(height: 8),
-                card(
-                  padding: const EdgeInsets.all(12),
-                  child: _nameField(),
+              // ── AI paths ─────────────────────────────────────────
+              sectionLbl(t('settings.aiSection')),
+              const SizedBox(height: 8),
+              card(
+                padding: const EdgeInsets.all(12),
+                child: Column(
+                  children: [
+                    _pathRow(
+                      Icons.bolt_rounded,
+                      t('settings.onDevice'),
+                      t('settings.onDeviceBadge'),
+                      t('settings.onDeviceSub'),
+                      badgeBg: Tok.safeSoft,
+                      badgeFg: Tok.safe,
+                    ),
+                    const SizedBox(height: 10),
+                    _pathRow(
+                      Icons.cloud_done_outlined,
+                      t('settings.deepCheck'),
+                      t('settings.deepCheckBadge'),
+                      t('settings.deepCheckSub'),
+                      badgeBg: Tok.emSoft,
+                      badgeFg: Tok.emSolid,
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 16),
+              ),
+              const SizedBox(height: 16),
 
-                // ---- status jalur AI ----
-                sectionLbl(t('settings.aiSection')),
-                const SizedBox(height: 8),
-                card(
-                  child: Column(
-                    children: [
-                      _pathRow(
-                        t('settings.onDevice'),
-                        t('settings.onDeviceBadge'),
-                        t('settings.onDeviceSub'),
-                      ),
-                      const SizedBox(height: 10),
-                      _pathRow(
-                        t('settings.deepCheck'),
-                        t('settings.deepCheckBadge'),
-                        t('settings.deepCheckSub'),
-                      ),
-                    ],
-                  ),
+              // ── Data ─────────────────────────────────────────────
+              sectionLbl('Data'),
+              const SizedBox(height: 8),
+              card(
+                padding: const EdgeInsets.all(4),
+                child: _tile(
+                  icon: Icons.delete_outline_rounded,
+                  title: 'Clear scan history',
+                  sub: 'Removes all saved scans from this device',
+                  danger: true,
+                  onTap: _confirmClearHistory,
                 ),
-                const SizedBox(height: 16),
+              ),
+              const SizedBox(height: 16),
 
-                // ---- privasi ----
-                sectionLbl(t('settings.privacySection')),
-                const SizedBox(height: 8),
-                card(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
+              // ── Privacy ──────────────────────────────────────────
+              sectionLbl(t('settings.privacySection')),
+              const SizedBox(height: 8),
+              card(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Icon(Icons.lock_outline_rounded,
+                        size: 16, color: Tok.inkMute),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
                         t('settings.privacy'),
-                        style: tx(size: 11.5, color: Tok.mut, height: 1.5),
+                        style:
+                            tx(size: 11.5, color: Tok.mut, height: 1.5),
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 16),
+              ),
+              const SizedBox(height: 16),
 
-                // ---- tentang ----
-                sectionLbl(t('settings.aboutSection')),
-                const SizedBox(height: 8),
-                card(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text('HalalScan v1.0.2',
-                          style: tx(
-                              size: 12.5,
-                              weight: FontWeight.w700,
-                              color: Tok.ink)),
-                      const SizedBox(height: 4),
-                      Text(
-                        t('settings.about'),
-                        style: tx(size: 11, color: Tok.mut, height: 1.45),
-                      ),
-                    ],
-                  ),
+              // ── About ────────────────────────────────────────────
+              sectionLbl(t('settings.aboutSection')),
+              const SizedBox(height: 8),
+              card(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(8),
+                          child: Image.asset('assets/images/logo_mark.png',
+                              width: 26, height: 26, fit: BoxFit.cover),
+                        ),
+                        const SizedBox(width: 8),
+                        Text('HalalScan v1.0.3',
+                            style: tx(
+                                size: 12.5,
+                                weight: FontWeight.w700,
+                                color: Tok.ink)),
+                      ],
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      t('settings.about'),
+                      style: tx(size: 11, color: Tok.mut, height: 1.45),
+                    ),
+                  ],
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
-        );
-      },
+        ),
+      ),
     );
   }
 
-  Widget _langOption({required AppLang lang, required bool active}) =>
-      GestureDetector(
-        onTap: () async {
-          await L10n.instance.setLang(lang);
-          T.instance.refresh();
-        },
-        child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 11, horizontal: 10),
-          decoration: BoxDecoration(
-            color: active ? Tok.emSoft : Tok.field,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(
-              color: active ? Tok.emSolid : Tok.line,
-              width: active ? 1.6 : 1,
-            ),
-          ),
+  // ---- tiles & rows ----
+
+  Widget _tile({
+    required IconData icon,
+    required String title,
+    String? sub,
+    Widget? trailing,
+    bool danger = false,
+    VoidCallback? onTap,
+  }) =>
+      InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(12),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 11),
           child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Text(lang.flag, style: const TextStyle(fontSize: 15)),
-              const SizedBox(width: 6),
-              Flexible(
-                child: Text(
-                  lang.label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: tx(
-                    size: 11.5,
-                    weight: active ? FontWeight.w800 : FontWeight.w600,
-                    color: active ? Tok.emSolid : Tok.mut,
-                  ),
+              Container(
+                width: 32,
+                height: 32,
+                decoration: BoxDecoration(
+                  color: danger ? Tok.dangerSoft : Tok.emSoft,
+                  borderRadius: BorderRadius.circular(9),
+                ),
+                child: Icon(icon,
+                    size: 17,
+                    color: danger ? Tok.danger : Tok.emSolid),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(title,
+                        style: tx(
+                            size: 12.5,
+                            weight: FontWeight.w700,
+                            color:
+                                danger ? Tok.danger : Tok.ink)),
+                    if (sub != null && sub.isNotEmpty) ...[
+                      const SizedBox(height: 1),
+                      Text(sub,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: tx(size: 10.5, color: Tok.mut)),
+                    ],
+                  ],
                 ),
               ),
-              if (active) ...[
-                const SizedBox(width: 4),
-                const Icon(Icons.check_circle_rounded,
-                    size: 14, color: Tok.emSolid),
-              ],
+              ?trailing,
+              const SizedBox(width: 4),
+              const Icon(Icons.chevron_right_rounded,
+                  size: 18, color: Tok.inkMute),
             ],
           ),
         ),
       );
 
-  Widget _nameField() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        TextField(
-          controller: _nameCtrl,
-          textCapitalization: TextCapitalization.words,
-          style: tx(size: 13, color: Tok.ink),
-          decoration: InputDecoration(
-            hintText: t('settings.nameHint'),
-            hintStyle: tx(size: 12.5, color: Tok.inkMute),
-            isDense: true,
-            contentPadding: const EdgeInsets.symmetric(
-                horizontal: 10, vertical: 10),
-            filled: true,
-            fillColor: Tok.field,
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(10),
-              borderSide: BorderSide.none,
-            ),
-          ),
-          onChanged: (v) => UserProfile.instance.setName(v),
-        ),
-        const SizedBox(height: 6),
-        Text(t('settings.nameDesc'),
-            style: tx(size: 10.5, color: Tok.mut, height: 1.4)),
-      ],
-    );
-  }
-
-  Widget _pathRow(String label, String badge, String sub) => Row(
+  Widget _pathRow(
+    IconData icon,
+    String label,
+    String badge,
+    String sub, {
+    required Color badgeBg,
+    required Color badgeFg,
+  }) =>
+      Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          Icon(icon, size: 18, color: Tok.emSolid),
+          const SizedBox(width: 10),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -257,11 +285,143 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ),
           const SizedBox(width: 8),
           chip(
-            text: badge,
-            bg: Tok.pathBg,
-            fg: Tok.mut,
-            fontSize: 9,
-          ),
+              text: badge, bg: badgeBg, fg: badgeFg, fontSize: 8.5),
         ],
       );
+
+  // ---- actions ----
+
+  Future<void> _editName() async {
+    await showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: Tok.card,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (sheetCtx) => Padding(
+        padding: EdgeInsets.fromLTRB(
+            16, 16, 16, 16 + MediaQuery.of(sheetCtx).viewInsets.bottom),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Display name',
+                style: tx(size: 14, weight: FontWeight.w800, color: Tok.ink)),
+            const SizedBox(height: 10),
+            TextField(
+              controller: _nameCtrl,
+              textCapitalization: TextCapitalization.words,
+              style: tx(size: 13, color: Tok.ink),
+              decoration: InputDecoration(
+                hintText: t('settings.nameHint'),
+                hintStyle: tx(size: 12.5, color: Tok.inkMute),
+                isDense: true,
+                filled: true,
+                fillColor: Tok.field,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(10),
+                  borderSide: BorderSide.none,
+                ),
+              ),
+              autofocus: true,
+            ),
+            const SizedBox(height: 12),
+            primaryBtn('Save', () {
+              UserProfile.instance.setName(_nameCtrl.text);
+              Navigator.of(sheetCtx).pop();
+            }),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _pickCountry() async {
+    await showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: Tok.card,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (sheetCtx) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Padding(
+              padding: const EdgeInsets.all(14),
+              child: Text('Select your country',
+                  style:
+                      tx(size: 14, weight: FontWeight.w800, color: Tok.ink)),
+            ),
+            for (final c in UserProfile.countries)
+              ListTile(
+                dense: true,
+                title: Text(c,
+                    style: tx(
+                        size: 13,
+                        weight: c == UserProfile.instance.country
+                            ? FontWeight.w800
+                            : FontWeight.w500,
+                        color: c == UserProfile.instance.country
+                            ? Tok.emSolid
+                            : Tok.ink)),
+                trailing: c == UserProfile.instance.country
+                    ? const Icon(Icons.check_circle_rounded,
+                        size: 18, color: Tok.emSolid)
+                    : null,
+                onTap: () {
+                  UserProfile.instance.setCountry(c);
+                  Navigator.of(sheetCtx).pop();
+                },
+              ),
+            const SizedBox(height: 8),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _confirmClearHistory() {
+    // Confirmation dialog before an irreversible data wipe.
+    return showDialog<void>(
+      context: context,
+      builder: (dialogCtx) => AlertDialog(
+        backgroundColor: Tok.card,
+        shape:
+            RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        title: Text('Clear scan history?',
+            style: tx(size: 15, weight: FontWeight.w800, color: Tok.ink)),
+        content: Text(
+          'All saved scans on this device will be permanently deleted. '
+          'This cannot be undone.',
+          style: tx(size: 12.5, color: Tok.mut, height: 1.45),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogCtx).pop(),
+            child: Text('Cancel',
+                style: tx(size: 13, weight: FontWeight.w700, color: Tok.mut)),
+          ),
+          TextButton(
+            onPressed: () async {
+              Navigator.of(dialogCtx).pop();
+              await HistoryStore.instance.clear();
+              if (mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text(t('history.deleted')),
+                    behavior: SnackBarBehavior.floating,
+                    backgroundColor: Tok.ink,
+                  ),
+                );
+              }
+            },
+            child: Text('Delete',
+                style:
+                    tx(size: 13, weight: FontWeight.w800, color: Tok.danger)),
+          ),
+        ],
+      ),
+    );
+  }
 }

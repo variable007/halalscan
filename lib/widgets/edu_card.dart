@@ -4,46 +4,36 @@ import '../services/l10n.dart';
 import '../theme/tok.dart';
 import '../theme/ui.dart';
 
-/// Satu baris bahan yang perlu diwaspadai.
+/// One row of ingredients worth knowing about.
 class _EduItem {
-  const _EduItem(this.code, this.nameId, this.nameEn, this.noteId, this.noteEn);
+  const _EduItem(this.code, this.nameEn, this.noteEn);
   final String code;
-  final String nameId;
   final String nameEn;
-  final String noteId;
   final String noteEn;
 
-  String name(bool en) => en ? nameEn : nameId;
-  String note(bool en) => en ? noteEn : noteId;
+  String name(bool en) => nameEn;
+  String note(bool en) => noteEn;
 }
 
 const List<_EduItem> _eduItems = [
   _EduItem(
     'E471',
-    'Mono/digliserida',
     'Mono- and diglycerides',
-    'Pengemulsi; sumber lemak bisa nabati atau hewani.',
     'Emulsifier; the fat source can be plant or animal.',
   ),
   _EduItem(
     'E441',
     'Gelatin',
-    'Gelatin',
-    'Umumnya dari tulang atau kulit hewan.',
     'Usually made from animal bone or skin.',
   ),
   _EduItem(
     'E120',
-    'Karmin (koksineal)',
     'Carmine (cochineal)',
-    'Pewarna merah dari serangga.',
     'Red colourant derived from insects.',
   ),
   _EduItem(
     '-',
-    'L-sistein',
     'L-cysteine',
-    'Asam amino; bisa dari bulu hewan atau fermentasi.',
     'Amino acid; may come from animal feathers or fermentation.',
   ),
 ];
@@ -55,7 +45,7 @@ class EduCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final en = L10n.instance.isEn;
+    final en = true;
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(

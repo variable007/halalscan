@@ -1,66 +1,14 @@
-import 'package:flutter/widgets.dart';
-import 'package:shared_preferences/shared_preferences.dart';
-
-/// Bahasa aplikasi. ID = Indonesia (default), EN = English.
-/// Hackathon butuh minimal dukungan English — toggle ada di Pengaturan.
-enum AppLang { id, en }
-
-extension AppLangX on AppLang {
-  String get code => this == AppLang.id ? 'id' : 'en';
-  String get label => this == AppLang.id ? 'Bahasa Indonesia' : 'English';
-  String get flag => this == AppLang.id ? '🇮🇩' : '🇬🇧';
-  Locale get locale => this == AppLang.id ? const Locale('id') : const Locale('en');
-}
-
-/// State bahasa global. Notify listener supaya widget yang perlu rebuild
-/// (AppShell) ikut berubah saat user toggle di Pengaturan.
-class L10n extends ChangeNotifier {
-  static final L10n instance = L10n._();
-  L10n._();
-
-  static const _prefsKey = 'app_lang';
-
-  AppLang _lang = AppLang.id;
-  AppLang get lang => _lang;
-  bool get isEn => _lang == AppLang.en;
-
-  Future<void> load() async {
-    final prefs = await SharedPreferences.getInstance();
-    final saved = prefs.getString(_prefsKey);
-    if (saved == 'en' || saved == 'id') {
-      _lang = AppLang.values.firstWhere((l) => l.code == saved);
-      notifyListeners();
-    }
-  }
-
-  Future<void> setLang(AppLang l) async {
-    if (_lang == l) return;
-    _lang = l;
-    notifyListeners();
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_prefsKey, l.code);
-  }
-
-  Future<void> toggle() => setLang(isEn ? AppLang.id : AppLang.en);
-}
-
-/// Akses string global: `t('nav.home')`, `t.f('home.greeting', {'name': 'Rina'})`.
+/// App-wide strings — English only (hackathon requirement: min. English).
+/// Kept as a lookup API (`t('nav.home')`) so screens don't need refactors.
 class T {
   T._();
   static final T instance = T._();
 
-  Map<String, String> _active = _stringsId;
+  void refresh() {} // no-op, kept for compatibility
 
-  bool get isEn => L10n.instance.isEn;
+  String call(String key) => _strings[key] ?? key;
 
-  /// Dipanggil saat L10n notify — swap map aktif.
-  void refresh() {
-    _active = L10n.instance.isEn ? _stringsEn : _stringsId;
-  }
-
-  String call(String key) => _active[key] ?? key;
-
-  /// Interpolasi: `t.f('a.b', {'n': '3'})`.
+  /// Interpolation: `t.f('a.b', {'n': '3'})`.
   String f(String key, Map<String, String> vars) {
     var s = call(key);
     vars.forEach((k, v) => s = s.replaceAll('{$k}', v));
@@ -71,138 +19,13 @@ class T {
 /// Shorthand global: `t('nav.home')`.
 final t = T.instance;
 
-// ── Indonesia ──────────────────────────────────────────────────────────
-const Map<String, String> _stringsId = {
+const Map<String, String> _strings = {
   // nav
-  'nav.home': 'Beranda',
-  'nav.scan': 'Pindai',
-  'nav.history': 'Riwayat',
-  'nav.scanSemantic': 'Pindai komposisi',
-  // home
-  'home.greeting': 'Assalamu’alaikum, {name} 👋',
-  'home.greetingAnon': 'Assalamu’alaikum 👋',
-  'home.headline': 'Pindai label komposisi,\nrisiko halal dalam hitungan detik.',
-  'home.cta': 'PINDAI',
-  'home.ctaSub': 'Ketuk untuk memindai komposisi',
-  'home.statScanned': 'Produk dipindai',
-  'home.statReview': 'Perlu dicek',
-  'home.recent': 'Pindaian terakhir',
-  'home.viewAll': 'Lihat semua',
-  'home.emptyTitle': 'Belum ada riwayat',
-  'home.emptySub': 'Mulai dengan tombol PINDAI di atas.',
-  'home.disclaimer':
-      'HalalScan adalah alat skrining awal, bukan penentu status halal. '
-      'Cek sertifikasi resmi BPJPH untuk kepastian.',
-  // edu card
-  'home.eduTitle': 'Bahan yang perlu diwaspadai',
-  'home.eduSub': 'Bahan yang sering perlu dicek',
-  'home.eduSeeAll': 'Pelajari lebih lanjut',
-  // settings
-  'settings.title': 'Pengaturan',
-  'settings.langSection': 'Bahasa',
-  'settings.langDesc':
-      'English wajib didukung untuk juri internasional & rekaman demo.',
-  'settings.nameSection': 'Nama Sapaan',
-  'settings.nameHint': 'mis. Rina',
-  'settings.nameDesc':
-      'Muncul di sapaan Beranda. Kosongkan untuk sapaan tanpa nama.',
-  'settings.aiSection': 'Jalur AI',
-  'settings.onDevice': '🟢 On-device',
-  'settings.onDeviceBadge': 'SIAP · OFFLINE',
-  'settings.onDeviceSub': 'OCR + database aditif lokal (200+ entri).',
-  'settings.deepCheck': '☁️ Deep-check',
-  'settings.deepCheckBadge': 'MENUNGGU INTERNET',
-  'settings.deepCheckSub': 'Gemini Cloud — aktif saat Firebase AI Logic terhubung.',
-  'settings.privacySection': 'Privasi',
-  'settings.privacy':
-      'Riwayat scan disimpan lokal di perangkat (SharedPreferences). '
-      'Tidak ada foto yang dikirim ke server. Saat deep-check cloud aktif, '
-      'hanya teks daftar bahan yang dikirim.',
-  'settings.aboutSection': 'Tentang',
-  'settings.about':
-      'Skrining awal berbasis AI on-device. Bukan penentu status halal. '
-      'Selalu periksa logo sertifikasi resmi BPJPH pada kemasan.',
-  // history
-  'history.title': 'Riwayat',
-  'history.searchHint': 'Cari produk...',
-  'history.filterAll': 'Semua',
-  'history.filterSafe': 'Aman',
-  'history.filterCheck': 'Cek Lanjut',
-  'history.filterRisky': 'Berisiko',
-  'history.emptyTitle': 'Belum ada riwayat',
-  'history.emptySub': 'Produk yang kamu pindai akan muncul di sini.',
-  'history.deleted': 'Riwayat dihapus',
-  'history.today': 'HARI INI',
-  'history.week': 'MINGGU INI',
-  'history.older': 'LEBIH LAMA',
-  'history.yesterday': 'Kemarin, {t}',
-  // camera
-  'camera.title': 'Pindai Komposisi',
-  'camera.onDevice': '⚡ On-device',
-  'camera.frameHint': 'Posisikan daftar komposisi di dalam bingkai',
-  'camera.flashOn': 'Flash aktif',
-  'camera.flashOff': 'Flash mati',
-  'camera.gallery': 'Galeri',
-  'camera.manual': 'Ketik',
-  'camera.error': 'Gagal membuka kamera: {e}',
-  // manual input
-  'manual.title': 'Ketik Komposisi',
-  'manual.hint': 'Salin daftar bahan dari kemasan',
-  'manual.placeholder':
-      'Contoh:\nTepung terigu, gula, minyak nabati, gelatin, lesitin kedelai (E322), perisa artisinal...',
-  'manual.analyze': 'Analisis',
-  'manual.analyzing': 'Menganalisis...',
-  'manual.empty': 'Tulis dulu daftar komposisinya.',
-  // processing
-  'proc.title': 'Menganalisis…',
-  'proc.airplane': '✈ Mode pesawat',
-  'proc.step1': 'Membaca daftar bahan',
-  'proc.step1Sub': '{n} bahan terbaca dari foto, langsung di perangkat',
-  'proc.step2': 'Triase on-device',
-  'proc.step2Sub': 'dicocokkan dengan 200+ database aditif lokal',
-  'proc.step3': 'Deep-check cloud — menunggu',
-  'proc.step3Sub':
-      '{n} bahan ambigu (E471). Hasil awal sudah bisa dibuka; '
-      'deep-check jalan otomatis saat internet kembali',
-  'proc.viewResult': 'LIHAT HASIL AWAL →',
-  'proc.disclaimer':
-      'User tidak pernah terkunci di layar ini. Vonis awal target < 2 detik.',
-  'proc.error': 'Gagal memproses gambar: {e}',
-  // result
-  'result.title': 'Hasil Analisis',
-  'result.flagged': 'Bahan yang ditandai',
-  'result.checked': 'Bahan yang diperiksa',
-  'result.safeOthers': '{n} bahan lainnya terdeteksi aman',
-  'result.cloud': 'Analisis Cloud Gemini',
-  'result.composition': 'Komposisi',
-  'result.save': 'Simpan ke Riwayat',
-  'result.saved': 'Tersimpan ✓',
-  'result.savedToast': 'Tersimpan ke Riwayat',
-  'result.scanAgain': 'Pindai Ulang',
-  'result.tips':
-      'Tips: cari logo Halal BPJPH atau sertifikat halal resmi pada kemasan.',
-  'result.amanDesc': 'Tidak ada bahan berisiko terdeteksi',
-  'result.cekDesc': '{n} bahan perlu dicek sumbernya',
-  'result.berisikoDesc': '{n} bahan tidak halal ditemukan',
-  'result.amanSummary': 'Bahan umum, tidak ada yang dicurigai.',
-  'result.amanSummaryList': '{list} dst. tidak ada yang dicurigai.',
-  'result.noName': 'Produk tanpa nama',
-  'result.cekLanjutTag': 'CEK LANJUT',
-  // status
-  'status.aman': 'AMAN',
-  'status.cekLanjut': 'CEK LANJUT',
-  'status.berisiko': 'BERISIKO',
-  // misc
-  'misc.yesterdayShort': 'Kemarin',
-  'misc.months': 'Jan|Feb|Mar|Apr|Mei|Jun|Jul|Agu|Sep|Okt|Nov|Des',
-};
-
-// ── English ───────────────────────────────────────────────────────────
-const Map<String, String> _stringsEn = {
   'nav.home': 'Home',
   'nav.scan': 'Scan',
   'nav.history': 'History',
   'nav.scanSemantic': 'Scan ingredients',
+  // home
   'home.greeting': 'Assalamu’alaikum, {name} 👋',
   'home.greetingAnon': 'Assalamu’alaikum 👋',
   'home.headline': 'Scan the ingredient label,\nknow the halal risk in seconds.',
@@ -220,10 +43,10 @@ const Map<String, String> _stringsEn = {
   'home.eduTitle': 'Ingredients to watch out for',
   'home.eduSub': 'Commonly flagged ingredients',
   'home.eduSeeAll': 'Learn more',
+  // settings
   'settings.title': 'Settings',
   'settings.langSection': 'Language',
-  'settings.langDesc':
-      'English support is required for international judges and demo videos.',
+  'settings.langDesc': 'HalalScan runs in English.',
   'settings.nameSection': 'Display name',
   'settings.nameHint': 'e.g. Rina',
   'settings.nameDesc':
@@ -233,8 +56,9 @@ const Map<String, String> _stringsEn = {
   'settings.onDeviceBadge': 'READY · OFFLINE',
   'settings.onDeviceSub': 'OCR + local additive database (200+ entries).',
   'settings.deepCheck': '☁️ Deep-check',
-  'settings.deepCheckBadge': 'WAITING FOR NETWORK',
-  'settings.deepCheckSub': 'Gemini Cloud — activates when Firebase AI Logic connects.',
+  'settings.deepCheckBadge': 'GEMINI CLOUD',
+  'settings.deepCheckSub':
+      'Gemini via Firebase AI Logic — sends only the ingredient text.',
   'settings.privacySection': 'Privacy',
   'settings.privacy':
       'Scan history is stored locally on the device (SharedPreferences). '
@@ -244,6 +68,7 @@ const Map<String, String> _stringsEn = {
   'settings.about':
       'Initial screening powered by on-device AI. Not a halal status '
       'determination. Always check the official BPJPH halal mark on the pack.',
+  // history
   'history.title': 'History',
   'history.searchHint': 'Search products...',
   'history.filterAll': 'All',
@@ -257,6 +82,7 @@ const Map<String, String> _stringsEn = {
   'history.week': 'THIS WEEK',
   'history.older': 'OLDER',
   'history.yesterday': 'Yesterday, {t}',
+  // camera
   'camera.title': 'Scan Ingredients',
   'camera.onDevice': '⚡ On-device',
   'camera.frameHint': 'Place the ingredient list inside the frame',
@@ -265,6 +91,7 @@ const Map<String, String> _stringsEn = {
   'camera.gallery': 'Gallery',
   'camera.manual': 'Type',
   'camera.error': 'Could not open camera: {e}',
+  // manual input
   'manual.title': 'Type Ingredients',
   'manual.hint': 'Copy the ingredient list from the package',
   'manual.placeholder':
@@ -272,6 +99,7 @@ const Map<String, String> _stringsEn = {
   'manual.analyze': 'Analyze',
   'manual.analyzing': 'Analyzing...',
   'manual.empty': 'Type the ingredient list first.',
+  // processing
   'proc.title': 'Analyzing…',
   'proc.airplane': '✈ Airplane mode',
   'proc.step1': 'Reading ingredient list',
@@ -286,6 +114,7 @@ const Map<String, String> _stringsEn = {
   'proc.disclaimer':
       'The user is never locked on this screen. Early verdict target < 2 seconds.',
   'proc.error': 'Could not process image: {e}',
+  // result
   'result.title': 'Analysis Result',
   'result.flagged': 'Flagged ingredients',
   'result.checked': 'Ingredients checked',
@@ -305,9 +134,11 @@ const Map<String, String> _stringsEn = {
   'result.amanSummaryList': '{list} etc. — nothing suspicious.',
   'result.noName': 'Unnamed product',
   'result.cekLanjutTag': 'CHECK',
+  // status
   'status.aman': 'SAFE',
   'status.cekLanjut': 'CHECK',
   'status.berisiko': 'RISKY',
+  // misc
   'misc.yesterdayShort': 'Yesterday',
   'misc.months': 'Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec',
 };

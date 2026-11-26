@@ -1,3 +1,5 @@
+import 'package:firebase_ai/firebase_ai.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:google_mlkit_text_recognition/google_mlkit_text_recognition.dart';
 
@@ -86,14 +88,36 @@ class AiScanService {
   }
 
   /// Cloud deep-check (FR-05) via Firebase AI Logic / Gemini.
-  /// Return penjelasan awam, atau null kalau offline/gagal.
-  /// Stub aman: alur offline tidak pernah crash.
+  /// Sends ONLY the ingredient text (never photos) to the cloud model.
+  /// Returns a plain-language explanation, or null when offline / failed —
+  /// the app always stays usable without the cloud path.
   Future<String?> cloudDeepCheck(String ingredientsText) async {
     try {
-      // TODO(FR-05): panggil Gemini via FirebaseAI di sini
-      // (butuh firebase_options.dart + App Check aktif).
-      debugPrint('cloudDeepCheck: stub, belum terhubung cloud');
-      return null;
+      if (Firebase.apps.isEmpty) return null;
+      // Firebase AI Logic — Gemini via the Google AI backend.
+      final ai = FirebaseAI.googleAI();
+      final model = ai.generativeModel(
+        model: 'gemini-2.5-flash-lite',
+        systemInstruction: Content.system(
+          'You are a halal ingredient analyst. Given a product ingredient '
+          'list, explain in simple English which ingredients are risky, '
+          'doubtful (syubhat), or safe for halal consumption and why. '
+          'Be concise (max 120 words). Never give a definitive halal or '
+          'haram verdict; recommend checking official certification '
+          '(e.g. BPJPH) for certainty.',
+        ),
+        generationConfig: GenerationConfig(
+          temperature: 0.2,
+          maxOutputTokens: 300,
+        ),
+      );
+      final response = await model.generateContent([
+        Content.text(
+          'Analyze this ingredient list for halal concerns:\n\n'
+          '$ingredientsText',
+        ),
+      ]);
+      return response.text;
     } catch (e) {
       debugPrint('cloudDeepCheck error: $e');
       return null;

@@ -113,10 +113,8 @@ class ScanTile extends StatelessWidget {
   }
 
   String _month(int m) {
-    const names = 'Jan|Feb|Mar|Apr|Mei|Jun|Jul|Agu|Sep|Okt|Nov|Des';
     const namesEn = 'Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec';
-    final list = L10n.instance.isEn ? namesEn : names;
-    return list.split('|')[m - 1];
+    return namesEn.split('|')[m - 1];
   }
 
   Color _thumbBg(ScanResult r) {
