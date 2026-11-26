@@ -5,6 +5,7 @@ import 'package:google_mlkit_text_recognition/google_mlkit_text_recognition.dart
 
 import '../data/additive_data.dart';
 import '../models/scan_result.dart';
+import 'hybrid_ai_service.dart';
 
 /// Layanan analisis AI hybrid (FR-02, FR-04, FR-05).
 ///
@@ -124,6 +125,28 @@ class AiScanService {
       return null;
     }
   }
+
+  /// On-device Nano triage reasoning (FR-04) via the native hybrid AI bridge.
+  /// Input: OCR text + local DB findings. Output: structured verdict
+  /// suggestion, or null when Nano is unavailable (DB verdict stands).
+  Future<String?> nanoTriage(String ingredientsText, String dbFindings) =>
+      HybridAiService.instance
+          .triageReasoning(
+            ingredientsText: ingredientsText,
+            localDbFindings: dbFindings,
+          )
+          .then((text) {
+            if (text != null) {
+              lastInferenceSource =
+                  HybridAiService.instance.lastInferenceSource;
+            }
+            return text;
+          });
+
+  /// inferenceSource of the last Nano/hybrid response
+  /// (ON_DEVICE / IN_CLOUD / FALLBACK / UNKNOWN) — runtime proof badge.
+  String lastInferenceSource = 'UNKNOWN';
+
 
   /// Last cloud failure reason (empty = no failure yet), surfaced in the
   /// result screen so a silent AI hang is never mistaken for a slow model.

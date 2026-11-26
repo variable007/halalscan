@@ -8,8 +8,11 @@ import 'theme/tok.dart';
 import 'widgets/splash_screen.dart';
 
 /// Static App Check debug token for distributed test builds.
+/// Injected at build time via --dart-define (never committed to the repo).
 /// Registered in the Firebase console; rotate before production.
-const String kStaticAppCheckToken = 'REDACTED_DEBUG_TOKEN';
+const String kStaticAppCheckToken = String.fromEnvironment(
+  'APP_CHECK_DEBUG_TOKEN',
+);
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();

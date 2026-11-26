@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../services/history_store.dart';
+import '../services/hybrid_ai_service.dart';
 import '../services/l10n.dart';
 import '../services/user_profile.dart';
 import '../theme/tok.dart';
@@ -19,15 +20,25 @@ class SettingsScreen extends StatefulWidget {
 class _SettingsScreenState extends State<SettingsScreen> {
   late final TextEditingController _nameCtrl;
 
+  /// Live Gemini Nano model status from the native hybrid AI bridge.
+  final ValueNotifier<String> _nanoStatus = ValueNotifier('CHECKING');
+
   @override
   void initState() {
     super.initState();
     _nameCtrl = TextEditingController(text: UserProfile.instance.name);
+    _refreshNanoStatus();
+  }
+
+  Future<void> _refreshNanoStatus() async {
+    final status = await HybridAiService.instance.modelStatus();
+    _nanoStatus.value = status;
   }
 
   @override
   void dispose() {
     _nameCtrl.dispose();
+    _nanoStatus.dispose();
     super.dispose();
   }
 
@@ -112,6 +123,23 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       badgeFg: Tok.safe,
                     ),
                     const SizedBox(height: 10),
+                    // Gemini Nano status — live from the native hybrid bridge.
+                    ValueListenableBuilder<String>(
+                      valueListenable: _nanoStatus,
+                      builder: (context2, status, child2) => _pathRow(
+                        Icons.memory_rounded,
+                        'Gemini Nano (on-device model)',
+                        status,
+                        'On-device triage reasoning; auto-downloads when '
+                            'DOWNLOADABLE; falls back to cloud otherwise',
+                        badgeBg: status == 'AVAILABLE'
+                            ? Tok.safeSoft
+                            : Tok.warnSoft,
+                        badgeFg:
+                            status == 'AVAILABLE' ? Tok.safe : Tok.warn,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
                     _pathRow(
                       Icons.cloud_done_outlined,
                       t('settings.deepCheck'),
@@ -177,7 +205,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                 width: 26, height: 26, fit: BoxFit.cover),
                           ),
                           const SizedBox(width: 8),
-                          Text('HalalScan v1.1.3',
+                          Text('HalalScan v1.2.0',
                             style: tx(
                                 size: 12.5,
                                 weight: FontWeight.w700,

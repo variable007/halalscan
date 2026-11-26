@@ -51,6 +51,13 @@ kotlin {
     }
 }
 
+dependencies {
+    // Firebase AI Logic hybrid inference (Gemini Nano on-device + cloud fallback)
+    implementation("com.google.firebase:firebase-ai:18.2.0")
+    implementation("com.google.firebase:firebase-ai-ondevice:16.0.0-beta08")
+}
+
 flutter {
     source = "../.."
 }
+

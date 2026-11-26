@@ -66,6 +66,18 @@ class _ProcessingScreenState extends State<ProcessingScreen> {
     timer.cancel();
     await Future.delayed(const Duration(milliseconds: 500));
     if (!mounted) return;
+
+    // Nano triage reasoning (FR-04): on-device inference over OCR text +
+    // local DB findings via Firebase AI Logic hybrid (PREFER_ON_DEVICE).
+    // Fire-and-forget — the DB verdict is already final; Nano's suggestion
+    // is additive reasoning. inferenceSource is logged + surfaced.
+    final nanoSuggestion = await AiScanService.instance.nanoTriage(
+      result.rawText ?? '',
+      result.issues.map((i) => '${i.name}: ${i.reason}').join('; '),
+    );
+    debugPrint('Nano triage: ${AiScanService.instance.lastInferenceSource} '
+        '${nanoSuggestion ?? "(unavailable — DB verdict stands)"}');
+
     setState(() {
       _result = result;
       _step = _stepCount - 1;

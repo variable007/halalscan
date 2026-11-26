@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../models/scan_result.dart';
 import '../services/history_store.dart';
+import '../services/ai_scan_service.dart';
 import '../services/l10n.dart';
 import '../theme/tok.dart';
 import '../theme/ui.dart';
@@ -223,6 +224,22 @@ class _ResultScreenState extends State<ResultScreen> {
                                         size: 11,
                                         weight: FontWeight.w800,
                                         color: Tok.emSolid)),
+                              ),
+                              // Runtime proof badge: which engine answered.
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 7, vertical: 2),
+                                decoration: BoxDecoration(
+                                  color: Tok.emSolid.withValues(alpha: 0.12),
+                                  borderRadius: BorderRadius.circular(99),
+                                ),
+                                child: Text(
+                                  AiScanService.instance.lastInferenceSource,
+                                  style: tx(
+                                      size: 9,
+                                      weight: FontWeight.w800,
+                                      color: Tok.emSolid),
+                                ),
                               ),
                             ],
                           ),
