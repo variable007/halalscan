@@ -35,6 +35,7 @@ class _ProcessingScreenState extends State<ProcessingScreen> {
   ];
 
   ScanResult? _result;
+  bool _cloudDone = false;
 
   @override
   void initState() {
@@ -69,6 +70,33 @@ class _ProcessingScreenState extends State<ProcessingScreen> {
       _result = result;
       _step = _stepCount - 1;
     });
+
+    // Firebase AI Logic deep-check (FR-05): runs after the on-device
+    // verdict, only when the triage says it's needed. Fire-and-forget —
+    // the result screen shows the explanation once it arrives.
+    if (result.perluCloud && !_cloudDone) {
+      _cloudDone = true;
+      final text = result.rawText ?? '';
+      if (text.isNotEmpty) {
+        final explanation =
+            await AiScanService.instance.cloudDeepCheck(text);
+        if (!mounted || explanation == null) return;
+        setState(() {
+          _result = ScanResult(
+            timestamp: result.timestamp,
+            productName: result.productName,
+            status: result.status,
+            confidence: result.confidence,
+            issues: result.issues,
+            isOnDevicePath: result.isOnDevicePath,
+            cloudDone: true,
+            perluCloud: result.perluCloud,
+            rawText: result.rawText,
+            cloudExplanation: explanation,
+          );
+        });
+      }
+    }
   }
 
   /// Sub-step 1 & 3 butuh jumlah bahan dinamis dari hasil scan.
