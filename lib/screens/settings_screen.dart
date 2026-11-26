@@ -6,7 +6,7 @@ import '../services/l10n.dart';
 import '../services/user_profile.dart';
 import '../theme/tok.dart';
 import '../theme/ui.dart';
-import '../main.dart' show gAppCheckDebugToken;
+import '../main.dart' show kStaticAppCheckToken;
 
 /// Settings — grouped sections: General, AI paths, Data, About.
 class SettingsScreen extends StatefulWidget {
@@ -165,12 +165,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
               // ── About ────────────────────────────────────────────
               sectionLbl(t('settings.aboutSection')),
               const SizedBox(height: 8),
-              ValueListenableBuilder<String?>(
-                valueListenable: gAppCheckDebugToken,
-                builder: (context, debugToken, _) => card(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
+              card(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
                       Row(
                         children: [
                           ClipRRect(
@@ -179,7 +177,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                 width: 26, height: 26, fit: BoxFit.cover),
                           ),
                           const SizedBox(width: 8),
-                          Text('HalalScan v1.0.9',
+                          Text('HalalScan v1.1.0',
                             style: tx(
                                 size: 12.5,
                                 weight: FontWeight.w700,
@@ -191,10 +189,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       t('settings.about'),
                       style: tx(size: 11, color: Tok.mut, height: 1.45),
                     ),
-                    if (debugToken != null) ...[
-                      const SizedBox(height: 10),
-                      Container(
-                        padding: const EdgeInsets.all(8),
+                    const SizedBox(height: 10),
+                    Container(
+                      padding: const EdgeInsets.all(8),
                         decoration: BoxDecoration(
                           color: Tok.bg,
                           borderRadius: BorderRadius.circular(8),
@@ -209,7 +206,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                     weight: FontWeight.w800,
                                     color: Tok.mut)),
                             const SizedBox(height: 4),
-                            Text(debugToken,
+                            Text(kStaticAppCheckToken,
                                 style: tx(size: 10, color: Tok.inkSoft),
                                 maxLines: 3,
                                 overflow: TextOverflow.ellipsis),
@@ -217,7 +214,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             GestureDetector(
                               onTap: () async {
                                 await Clipboard.setData(ClipboardData(
-                                    text: debugToken));
+                                    text: kStaticAppCheckToken));
                                 if (!context.mounted) return;
                                 ScaffoldMessenger.of(context).showSnackBar(
                                   const SnackBar(
@@ -242,11 +239,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           ],
                         ),
                       ),
-                    ],
                   ],
                 ),
               ),
-            ),
             ],
           ),
         ),

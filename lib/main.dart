@@ -7,8 +7,9 @@ import 'services/user_profile.dart';
 import 'theme/tok.dart';
 import 'widgets/splash_screen.dart';
 
-/// App Check debug token (surfaced in Settings → About for console registration).
-final ValueNotifier<String?> gAppCheckDebugToken = ValueNotifier(null);
+/// Static App Check debug token for distributed test builds.
+/// Registered in the Firebase console; rotate before production.
+const String kStaticAppCheckToken = 'REDACTED_OLD_DEBUG_TOKEN';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -25,18 +26,14 @@ class FirebaseInit {
       await Firebase.initializeApp();
       // Firebase AI Logic requires App Check. Debug providers are accepted
       // for the hackathon submission (Play Integrity in production).
+      // Static debug token: registered in the Firebase console, baked into
+      // every distributed build so judge devices pass App Check with zero
+      // setup. Rotate + move to Play Integrity before production.
       await FirebaseAppCheck.instance.activate(
-        providerAndroid: const AndroidDebugProvider(),
+        providerAndroid: const AndroidDebugProvider(
+          debugToken: kStaticAppCheckToken,
+        ),
       );
-      // Surface the debug token so it can be registered in the console
-      // without adb (Settings → About → Debug token).
-      FirebaseAppCheck.instance.onTokenChange.listen((token) {
-        gAppCheckDebugToken.value = token;
-        debugPrint('App Check debug token: $token');
-      });
-      // Explicitly fetch: onTokenChange only fires after a fetch/exchange.
-      final debugToken = await FirebaseAppCheck.instance.getToken();
-      gAppCheckDebugToken.value = debugToken;
       return true;
     } catch (e) {
       debugPrint('Firebase init failed (app keeps running offline): $e');
