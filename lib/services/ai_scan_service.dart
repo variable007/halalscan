@@ -97,7 +97,7 @@ class AiScanService {
       // Firebase AI Logic — Gemini via the Google AI backend.
       final ai = FirebaseAI.googleAI();
       final model = ai.generativeModel(
-        model: 'gemini-2.5-flash-lite',
+        model: 'gemini-3.5-flash-lite',
         systemInstruction: Content.system(
           'You are a halal ingredient analyst. Given a product ingredient '
           'list, explain in simple English which ingredients are risky, '
