@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../services/history_store.dart';
+import '../services/l10n.dart';
 import '../theme/tok.dart';
 import '../theme/ui.dart';
 import 'manual_input_screen.dart';
@@ -50,7 +51,7 @@ class _CameraScreenState extends State<CameraScreen> {
                       color: Colors.white, size: 20),
                 ),
                 const SizedBox(width: 8),
-                Text('Pindai Komposisi',
+                Text(t('camera.title'),
                     style: tx(
                         size: 14.5,
                         weight: FontWeight.w700,
@@ -58,7 +59,7 @@ class _CameraScreenState extends State<CameraScreen> {
               ],
             ),
             chip(
-              text: '⚡ On-device',
+              text: t('camera.onDevice'),
               bg: const Color(0xFF232823),
               fg: const Color(0xFFC9CFC6),
               border: const Color(0xFF333A33),
@@ -102,7 +103,7 @@ class _CameraScreenState extends State<CameraScreen> {
                     borderRadius: BorderRadius.circular(999),
                   ),
                   child: Text(
-                    'Posisikan daftar komposisi di dalam bingkai',
+                    t('camera.frameHint'),
                     style: tx(
                         size: 11,
                         weight: FontWeight.w600,
@@ -173,7 +174,7 @@ class _CameraScreenState extends State<CameraScreen> {
           children: [
             _MiniButton(
               icon: Icons.photo_library_outlined,
-              label: 'galeri',
+              label: t('camera.gallery'),
               onTap: () => _capture(context, ImageSource.gallery),
             ),
             GestureDetector(
@@ -190,7 +191,7 @@ class _CameraScreenState extends State<CameraScreen> {
             ),
             _MiniButton(
               icon: Icons.keyboard_outlined,
-              label: 'ketik manual',
+              label: t('camera.manual'),
               onTap: () => _manualInput(context),
             ),
           ],
@@ -213,7 +214,7 @@ class _CameraScreenState extends State<CameraScreen> {
             ),
             const SizedBox(width: 6),
             Text(
-              _flashOn ? 'Flash aktif' : 'Flash mati',
+              _flashOn ? t('camera.flashOn') : t('camera.flashOff'),
               style: tx(size: 11, color: const Color(0xFF7D857D)),
             ),
           ],
@@ -240,7 +241,7 @@ class _CameraScreenState extends State<CameraScreen> {
     } catch (e) {
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text('Gagal membuka kamera: $e'),
+        content: Text(t.f('camera.error', {'e': '$e'})),
       ));
       return;
     }

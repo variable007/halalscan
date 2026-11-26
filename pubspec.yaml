@@ -41,6 +41,8 @@ dependencies:
   google_fonts: ^9.0.0
   shared_preferences: ^2.5.5
   image_picker: ^1.2.1
+  flutter_localizations:
+    sdk: flutter
 
 dev_dependencies:
   flutter_test:
@@ -71,6 +73,10 @@ flutter:
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images
+
+  assets:
+    - assets/images/logo.png
+    - assets/images/logo_mark.png
 
   # For details regarding adding assets from package dependencies, see
   # https://flutter.dev/to/asset-from-package

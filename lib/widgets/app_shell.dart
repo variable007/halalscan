@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../screens/camera_screen.dart';
 import '../screens/home_screen.dart';
 import '../screens/history_screen.dart';
+import '../services/l10n.dart';
 import '../theme/tok.dart';
 import '../theme/ui.dart';
 
@@ -20,17 +21,21 @@ class _AppShellState extends State<AppShell> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Tok.bg,
-      body: IndexedStack(
-        index: _idx,
-        children: const [
-          HomeScreen(),
-          CameraScreen(),
-          HistoryScreen(),
-        ],
+    // Rebuild saat bahasa berganti supaya label tab ikut berubah.
+    return AnimatedBuilder(
+      animation: L10n.instance,
+      builder: (context, _) => Scaffold(
+        backgroundColor: Tok.bg,
+        body: IndexedStack(
+          index: _idx,
+          children: const [
+            HomeScreen(),
+            CameraScreen(),
+            HistoryScreen(),
+          ],
+        ),
+        bottomNavigationBar: _tabBar(),
       ),
-      bottomNavigationBar: _tabBar(),
     );
   }
 
@@ -54,9 +59,9 @@ class _AppShellState extends State<AppShell> {
               height: 62,
               child: Row(
                 children: [
-                  _tab(0, Icons.home_rounded, 'Beranda'),
+                  _tab(0, Icons.home_rounded, t('nav.home')),
                   _scanTab(),
-                  _tab(2, Icons.history_rounded, 'Riwayat'),
+                  _tab(2, Icons.history_rounded, t('nav.history')),
                 ],
               ),
             ),
@@ -70,7 +75,7 @@ class _AppShellState extends State<AppShell> {
           behavior: HitTestBehavior.opaque,
           child: Semantics(
             button: true,
-            label: 'Pindai komposisi',
+            label: t('nav.scanSemantic'),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
@@ -97,7 +102,7 @@ class _AppShellState extends State<AppShell> {
                       size: 24, color: Colors.white),
                 ),
                 const SizedBox(height: 2),
-                Text('Pindai',
+                Text(t('nav.scan'),
                     style: tx(
                         size: 10,
                         weight: FontWeight.w700,

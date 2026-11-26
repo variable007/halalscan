@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../models/scan_result.dart';
 import '../services/ai_scan_service.dart';
+import '../services/l10n.dart';
 import '../theme/tok.dart';
 import '../theme/ui.dart';
 import 'result_screen.dart';
@@ -21,16 +22,16 @@ class ProcessingScreen extends StatefulWidget {
 class _ProcessingScreenState extends State<ProcessingScreen> {
   int _step = 0; // 0..2
   static const _stepCount = 3;
-  static const _titles = [
-    'Membaca daftar bahan',
-    'Triase on-device',
-    'Deep-check cloud — menunggu',
+
+  static const _titleKeys = [
+    'proc.step1',
+    'proc.step2',
+    'proc.step3',
   ];
-  static const _subs = [
-    '14 bahan terbaca dari foto, langsung di perangkat',
-    'dicocokkan dengan 200+ database aditif lokal',
-    '1 bahan ambigu (E471). Hasil awal sudah bisa dibuka; '
-        'deep-check jalan otomatis saat internet kembali',
+  static const _subKeys = [
+    'proc.step1Sub',
+    'proc.step2Sub',
+    'proc.step3Sub',
   ];
 
   ScanResult? _result;
@@ -55,7 +56,7 @@ class _ProcessingScreenState extends State<ProcessingScreen> {
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text('Gagal memproses gambar: $e'),
+        content: Text(t.f('proc.error', {'e': '$e'})),
       ));
       Navigator.of(context).pop();
       return;
@@ -68,6 +69,21 @@ class _ProcessingScreenState extends State<ProcessingScreen> {
       _result = result;
       _step = _stepCount - 1;
     });
+  }
+
+  /// Sub-step 1 & 3 butuh jumlah bahan dinamis dari hasil scan.
+  String _subFor(int i) {
+    final count = (_result?.rawText ?? '')
+        .split(RegExp(r'[,;\n]'))
+        .where((s) => s.trim().isNotEmpty)
+        .length;
+    if (i == 0) {
+      return t.f('proc.step1Sub', {'n': count > 0 ? '$count' : '14'});
+    }
+    if (i == 2) {
+      return t.f('proc.step3Sub', {'n': '$count'});
+    }
+    return t(_subKeys[i]);
   }
 
   @override
@@ -84,13 +100,13 @@ class _ProcessingScreenState extends State<ProcessingScreen> {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text('Menganalisis…',
+                  Text(t('proc.title'),
                       style: tx(
                           size: 14.5,
                           weight: FontWeight.w700,
                           color: Tok.ink)),
                   chip(
-                    text: '✈ Mode pesawat',
+                    text: t('proc.airplane'),
                     bg: const Color(0xFFFFF7E6),
                     fg: const Color(0xFF92600A),
                     border: Tok.amberBorder,
@@ -167,7 +183,7 @@ class _ProcessingScreenState extends State<ProcessingScreen> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                _titles[i],
+                                t(_titleKeys[i]),
                                 style: tx(
                                   size: 12.5,
                                   weight: FontWeight.w700,
@@ -176,7 +192,7 @@ class _ProcessingScreenState extends State<ProcessingScreen> {
                               ),
                               const SizedBox(height: 1),
                               Text(
-                                _subs[i],
+                                _subFor(i),
                                 style: tx(
                                     size: 11, color: Tok.mut, height: 1.4),
                               ),
@@ -196,7 +212,7 @@ class _ProcessingScreenState extends State<ProcessingScreen> {
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: primaryBtn(
-                'LIHAT HASIL AWAL →',
+                t('proc.viewResult'),
                 _result == null
                     ? null
                     : () => Navigator.of(context).pushReplacement(
@@ -210,7 +226,7 @@ class _ProcessingScreenState extends State<ProcessingScreen> {
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: disclaimer(
-                'User tidak pernah terkunci di layar ini. Vonis awal target < 2 detik.',
+                t('proc.disclaimer'),
               ),
             ),
             const SizedBox(height: 12),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../services/ai_scan_service.dart';
 import '../services/history_store.dart';
+import '../services/l10n.dart';
 import 'result_screen.dart';
 
 /// Layar input manual (FR-01 fallback): ketik daftar komposisi.
@@ -26,8 +27,8 @@ class _ManualInputScreenState extends State<ManualInputScreen> {
   Future<void> _submit() async {
     final text = _controller.text.trim();
     if (text.length < 3) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-        content: Text('Tulis dulu daftar komposisinya.'),
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text(t('manual.empty')),
       ));
       return;
     }
@@ -48,8 +49,8 @@ class _ManualInputScreenState extends State<ManualInputScreen> {
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
-        title: const Text(
-          'Ketik Komposisi',
+        title: Text(
+          t('manual.title'),
           style: TextStyle(
             fontSize: 15,
             fontWeight: FontWeight.w700,
@@ -62,10 +63,10 @@ class _ManualInputScreenState extends State<ManualInputScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const Padding(
-              padding: EdgeInsets.fromLTRB(20, 8, 20, 4),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 8, 20, 4),
               child: Text(
-                'Salin daftar bahan dari kemasan',
+                t('manual.hint'),
                 style: TextStyle(
                   fontSize: 12.5,
                   color: Color(0xFF5C6B62),
@@ -81,9 +82,7 @@ class _ManualInputScreenState extends State<ManualInputScreen> {
                 enabled: !_busy,
                 style: const TextStyle(fontSize: 13.5, height: 1.5),
                 decoration: InputDecoration(
-                  hintText:
-                      'Contoh:\nTepung terigu, gula, minyak nabati, '
-                      'gelatin, lesitin kedelai (E322), perisa artisinal...',
+                  hintText: t('manual.placeholder'),
                   hintStyle: const TextStyle(
                       fontSize: 12.5, color: Color(0xFF9AA39C)),
                   filled: true,

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../models/scan_result.dart';
 import '../services/history_store.dart';
+import '../services/l10n.dart';
 import '../theme/tok.dart';
 import '../theme/ui.dart';
 import '../widgets/scan_tile.dart';
@@ -54,7 +55,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
             Padding(
               padding:
                   const EdgeInsets.fromLTRB(Tok.pad, 14, Tok.pad, 0),
-              child: Text('Riwayat',
+              child: Text(t('history.title'),
                   style:
                       tx(size: 22, weight: FontWeight.w800, color: Tok.ink)),
             ),
@@ -72,11 +73,11 @@ class _HistoryScreenState extends State<HistoryScreen> {
                           const Icon(Icons.history_rounded,
                               size: 42, color: Tok.inkMute),
                           const SizedBox(height: 10),
-                          Text('Belum ada riwayat',
+                          Text(t('history.emptyTitle'),
                               style: tx(size: 14, weight: FontWeight.w700,
                                   color: Tok.ink)),
                           const SizedBox(height: 3),
-                          Text('Produk yang kamu pindai akan muncul di sini.',
+                          Text(t('history.emptySub'),
                               style: tx(size: 11.5, color: Tok.inkMute)),
                         ],
                       ),
@@ -121,10 +122,10 @@ class _HistoryScreenState extends State<HistoryScreen> {
                                       HistoryStore.instance.remove(r);
                                       ScaffoldMessenger.of(context)
                                           .showSnackBar(
-                                        const SnackBar(
+                                        SnackBar(
                                             content:
-                                                Text('Riwayat dihapus'),
-                                            duration: Duration(
+                                                Text(t('history.deleted')),
+                                            duration: const Duration(
                                                 seconds: 1)),
                                       );
                                       setState(() {});
@@ -169,7 +170,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                   onChanged: (v) => setState(() => _query = v),
                   style: tx(size: 13, color: Tok.ink),
                   decoration: InputDecoration(
-                    hintText: 'Cari produk...',
+                    hintText: t('history.searchHint'),
                     hintStyle: tx(size: 12.5, color: Tok.inkMute),
                     border: InputBorder.none,
                     filled: false,
@@ -236,13 +237,13 @@ class _HistoryScreenState extends State<HistoryScreen> {
       padding: const EdgeInsets.symmetric(horizontal: Tok.pad),
       child: Row(
         children: [
-          tab('Semua', all.length, null),
+          tab(t('history.filterAll'), all.length, null),
           const SizedBox(width: 8),
-          tab('Aman', nAman, ScanStatus.aman),
+          tab(t('history.filterSafe'), nAman, ScanStatus.aman),
           const SizedBox(width: 8),
-          tab('Cek Lanjut', nCek, ScanStatus.cekLanjut),
+          tab(t('history.filterCheck'), nCek, ScanStatus.cekLanjut),
           const SizedBox(width: 8),
-          tab('Berisiko', nBeri, ScanStatus.berisiko),
+          tab(t('history.filterRisky'), nBeri, ScanStatus.berisiko),
         ],
       ),
     );
@@ -276,8 +277,8 @@ List<_Group> _groupByDay(List<ScanResult> items) {
   }
 
   final groups = <_Group>[];
-  if (todayItems.isNotEmpty) groups.add(_Group('HARI INI', todayItems));
-  if (weekItems.isNotEmpty) groups.add(_Group('MINGGU INI', weekItems));
-  if (older.isNotEmpty) groups.add(_Group('LEBIH LAMA', older));
+  if (todayItems.isNotEmpty) groups.add(_Group(t('history.today'), todayItems));
+  if (weekItems.isNotEmpty) groups.add(_Group(t('history.week'), weekItems));
+  if (older.isNotEmpty) groups.add(_Group(t('history.older'), older));
   return groups;
 }

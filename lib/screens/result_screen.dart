@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../models/scan_result.dart';
 import '../services/history_store.dart';
+import '../services/l10n.dart';
 import '../theme/tok.dart';
 import '../theme/ui.dart';
 import '../widgets/scan_tile.dart';
@@ -64,7 +65,7 @@ class _ResultScreenState extends State<ResultScreen> {
                   const SizedBox(width: 8),
                   Expanded(
                     child: Center(
-                      child: Text('Hasil Analisis',
+                      child: Text(t('result.title'),
                           style: tx(size: 15.5, weight: FontWeight.w800,
                               color: Tok.ink)),
                     ),
@@ -120,7 +121,7 @@ class _ResultScreenState extends State<ResultScreen> {
 
                   // ---- bahan yang ditandai ----
                   if (flagged.isNotEmpty) ...[
-                    Text('Bahan yang ditandai',
+                    Text(t('result.flagged'),
                         style: tx(
                             size: 13.5,
                             weight: FontWeight.w800,
@@ -131,7 +132,7 @@ class _ResultScreenState extends State<ResultScreen> {
                           child: _issueCard(i),
                         )),
                   ] else ...[
-                    Text('Bahan yang diperiksa',
+                    Text(t('result.checked'),
                         style: tx(
                             size: 13.5,
                             weight: FontWeight.w800,
@@ -184,7 +185,7 @@ class _ResultScreenState extends State<ResultScreen> {
                               size: 16, color: Tok.safe),
                           const SizedBox(width: 6),
                           Text(
-                            '$safeTotal bahan lainnya terdeteksi aman',
+                            t.f('result.safeOthers', {'n': '$safeTotal'}),
                             style: tx(
                                 size: 12,
                                 weight: FontWeight.w600,
@@ -214,7 +215,7 @@ class _ResultScreenState extends State<ResultScreen> {
                               Icon(Icons.auto_awesome,
                                   size: 15, color: Tok.emSolid),
                               const SizedBox(width: 6),
-                              Text('Analisis Cloud Gemini',
+                              Text(t('result.cloud'),
                                   style: tx(
                                       size: 11,
                                       weight: FontWeight.w800,
@@ -240,12 +241,12 @@ class _ResultScreenState extends State<ResultScreen> {
 
                   // ---- tombol ----
                   primaryBtn(
-                    _saved ? 'Tersimpan ✓' : 'Simpan ke Riwayat',
+                    _saved ? t('result.saved') : t('result.save'),
                     _saved ? null : _save,
                     icon: _saved ? null : Icons.bookmark_add_outlined,
                   ),
                   const SizedBox(height: 10),
-                  _outlineBtn('Pindai Ulang',
+                  _outlineBtn(t('result.scanAgain'),
                       widget.onScanAgain ??
                           () => Navigator.of(context).maybePop()),
                   const SizedBox(height: 12),
@@ -266,8 +267,7 @@ class _ResultScreenState extends State<ResultScreen> {
                         const SizedBox(width: 7),
                         Expanded(
                           child: Text(
-                            'Tips: cari logo Halal BPJPH atau sertifikat halal '
-                            'resmi pada kemasan.',
+                            t('result.tips'),
                             style: tx(
                                 size: 11.5,
                                 color: Tok.warnInk,
@@ -289,11 +289,11 @@ class _ResultScreenState extends State<ResultScreen> {
   String _verdictDesc(ScanResult r, int flaggedCount) {
     switch (r.status) {
       case ScanStatus.aman:
-        return 'Tidak ada bahan berisiko terdeteksi';
+        return t('result.amanDesc');
       case ScanStatus.cekLanjut:
-        return '$flaggedCount bahan perlu dicek sumbernya';
+        return t.f('result.cekDesc', {'n': '$flaggedCount'});
       case ScanStatus.berisiko:
-        return '$flaggedCount bahan tidak halal ditemukan';
+        return t.f('result.berisikoDesc', {'n': '$flaggedCount'});
     }
   }
 
@@ -352,7 +352,7 @@ class _ResultScreenState extends State<ResultScreen> {
                       ),
                     ),
                     if (i.issueStatus == ScanStatus.cekLanjut)
-                      Text('CEK LANJUT',
+                      Text(t('result.cekLanjutTag'),
                           style: tx(
                               size: 9,
                               weight: FontWeight.w800,
@@ -393,7 +393,7 @@ class _ResultScreenState extends State<ResultScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Komposisi',
+          Text(t('result.composition'),
               style: tx(size: 12, weight: FontWeight.w800, color: Tok.ink)),
           const SizedBox(height: 6),
           Text(parts.join(', '),
@@ -408,9 +408,9 @@ class _ResultScreenState extends State<ResultScreen> {
     if (!mounted) return;
     setState(() => _saved = true);
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Tersimpan ke Riwayat'),
-        duration: Duration(seconds: 2),
+      SnackBar(
+        content: Text(t('result.savedToast')),
+        duration: const Duration(seconds: 2),
       ),
     );
   }
@@ -423,8 +423,8 @@ class _ResultScreenState extends State<ResultScreen> {
         .where((s) => s.isNotEmpty)
         .take(3)
         .toList();
-    if (parts.isEmpty) return 'Bahan umum, tidak ada yang dicurigai.';
-    return '${parts.join(', ')} dst. tidak ada yang dicurigai.';
+    if (parts.isEmpty) return t('result.amanSummary');
+    return t.f('result.amanSummaryList', {'list': parts.join(', ')});
   }
 
   Widget _outlineBtn(String text, VoidCallback onTap) => GestureDetector(

@@ -2,8 +2,12 @@ import 'package:flutter/material.dart';
 
 import '../models/scan_result.dart';
 import '../services/history_store.dart';
+import '../services/l10n.dart';
+import '../services/user_profile.dart';
 import '../theme/tok.dart';
 import '../theme/ui.dart';
+import '../widgets/app_logo.dart';
+import '../widgets/edu_card.dart';
 import '../widgets/scan_tile.dart';
 import 'camera_screen.dart';
 import 'history_screen.dart';
@@ -63,12 +67,11 @@ class _HomeScreenState extends State<HomeScreen> {
             const SizedBox(height: 18),
             _recentSection(),
             const SizedBox(height: 16),
+            _eduCard(),
+            const SizedBox(height: 16),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: Tok.pad),
-              child: disclaimer(
-                'HalalScan adalah alat skrining awal, bukan penentu status halal. '
-                'Cek sertifikasi resmi BPJPH untuk kepastian.',
-              ),
+              child: disclaimer(t('home.disclaimer')),
             ),
             const SizedBox(height: 12),
           ],
@@ -78,6 +81,12 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   // ---- header hijau ----
+  String _greeting() {
+    final name = UserProfile.instance.name.trim();
+    if (name.isEmpty) return t('home.greetingAnon');
+    return t.f('home.greeting', {'name': name});
+  }
+
   Widget _header() => Container(
         width: double.infinity,
         padding: const EdgeInsets.fromLTRB(
@@ -100,18 +109,14 @@ class _HomeScreenState extends State<HomeScreen> {
                   Row(
                     children: [
                       Container(
-                        width: 28,
-                        height: 28,
+                        width: 30,
+                        height: 30,
                         decoration: BoxDecoration(
                           color: Colors.white.withValues(alpha: 0.18),
                           borderRadius: BorderRadius.circular(9),
                         ),
                         alignment: Alignment.center,
-                        child: Text('✓',
-                            style: tx(
-                                size: 15,
-                                weight: FontWeight.w800,
-                                color: Colors.white)),
+                        child: const AppLogo(size: 26, markOnly: true),
                       ),
                       const SizedBox(width: 8),
                       Text('HalalScan',
@@ -139,15 +144,15 @@ class _HomeScreenState extends State<HomeScreen> {
                 ],
               ),
               const SizedBox(height: 18),
-              Text('Assalamu’alaikum, Rina 👋',
+              Text(_greeting(),
                   style: tx(
                       size: 12.5,
                       color: Colors.white.withValues(alpha: 0.82))),
               const SizedBox(height: 3),
               Text(
-                'Pindai label komposisi, ketahui risiko halalnya\ndalam hitungan detik.',
+                t('home.headline'),
                 style: tx(
-                  size: 17,
+                  size: 16.5,
                   weight: FontWeight.w800,
                   color: Colors.white,
                   height: 1.35,
@@ -182,14 +187,14 @@ class _HomeScreenState extends State<HomeScreen> {
                             size: 28, color: Colors.white),
                       ),
                       const SizedBox(height: 8),
-                      Text('PINDAI',
+                      Text(t('home.cta'),
                           style: tx(
                               size: 17,
                               weight: FontWeight.w800,
                               color: Colors.white,
                               letterSpacing: 1.4)),
                       const SizedBox(height: 2),
-                      Text('Ketuk untuk memindai komposisi',
+                      Text(t('home.ctaSub'),
                           style: tx(
                               size: 11.5,
                               color:
@@ -211,7 +216,7 @@ class _HomeScreenState extends State<HomeScreen> {
             Expanded(
               child: _statCard(
                 value: '$_total',
-                label: 'Produk dipindai',
+                label: t('home.statScanned'),
                 icon: Icons.inventory_2_outlined,
                 color: Tok.emSolid,
               ),
@@ -220,7 +225,7 @@ class _HomeScreenState extends State<HomeScreen> {
             Expanded(
               child: _statCard(
                 value: '$_needReview',
-                label: 'Perlu dicek',
+                label: t('home.statReview'),
                 icon: Icons.error_outline,
                 color: Tok.warnInk,
               ),
@@ -273,6 +278,12 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
       );
 
+  // ---- kartu edukasi ----
+  Widget _eduCard() => const Padding(
+        padding: EdgeInsets.symmetric(horizontal: Tok.pad),
+        child: EduCard(),
+      );
+
   // ---- pindaian terakhir ----
   Widget _recentSection() => Padding(
         padding: const EdgeInsets.symmetric(horizontal: Tok.pad),
@@ -282,7 +293,7 @@ class _HomeScreenState extends State<HomeScreen> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text('Pindaian terakhir',
+                Text(t('home.recent'),
                     style: tx(size: 13.5, weight: FontWeight.w800,
                         color: Tok.ink)),
                 if (_total > 2)
@@ -291,7 +302,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       MaterialPageRoute(
                           builder: (_) => const HistoryScreenRoute()),
                     ),
-                    child: Text('Lihat semua',
+                    child: Text(t('home.viewAll'),
                         style: tx(
                             size: 11,
                             weight: FontWeight.w700,
@@ -314,11 +325,11 @@ class _HomeScreenState extends State<HomeScreen> {
                     const Icon(Icons.document_scanner_outlined,
                         size: 34, color: Tok.inkMute),
                     const SizedBox(height: 8),
-                    Text('Belum ada riwayat',
+                    Text(t('home.emptyTitle'),
                         style: tx(size: 13, weight: FontWeight.w700,
                             color: Tok.ink)),
                     const SizedBox(height: 2),
-                    Text('Mulai dengan tombol PINDAI di atas.',
+                    Text(t('home.emptySub'),
                         style: tx(size: 11, color: Tok.inkMute)),
                   ],
                 ),

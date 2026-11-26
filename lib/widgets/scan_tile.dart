@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../models/scan_result.dart';
+import '../services/l10n.dart';
 import '../theme/tok.dart';
 import '../theme/ui.dart';
 
@@ -57,7 +58,7 @@ class ScanTile extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                      r.productName ?? 'Produk tanpa nama',
+                      r.productName ?? t('result.noName'),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: tx(
@@ -105,14 +106,18 @@ class ScanTile extends StatelessWidget {
     final today = DateTime(now.year, now.month, now.day);
     final day = DateTime(d.year, d.month, d.day);
     if (day == today) return stamp;
-    if (today.difference(day).inDays == 1) return 'Kemarin, $stamp';
+    if (today.difference(day).inDays == 1) {
+      return t.f('history.yesterday', {'t': stamp});
+    }
     return '${d.day} ${_month(d.month)}, $stamp';
   }
 
-  String _month(int m) => const [
-        'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun',
-        'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des',
-      ][m - 1];
+  String _month(int m) {
+    const names = 'Jan|Feb|Mar|Apr|Mei|Jun|Jul|Agu|Sep|Okt|Nov|Des';
+    const namesEn = 'Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec';
+    final list = L10n.instance.isEn ? namesEn : names;
+    return list.split('|')[m - 1];
+  }
 
   Color _thumbBg(ScanResult r) {
     switch (r.status) {
@@ -152,9 +157,9 @@ class StatusPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (bg, fg, label) = switch (status) {
-      ScanStatus.aman => (Tok.safeSoft, Tok.safe, 'AMAN'),
-      ScanStatus.cekLanjut => (Tok.warnSoft, Tok.warnInk, 'CEK LANJUT'),
-      ScanStatus.berisiko => (Tok.dangerSoft, Tok.danger, 'BERISIKO'),
+      ScanStatus.aman => (Tok.safeSoft, Tok.safe, t('status.aman')),
+      ScanStatus.cekLanjut => (Tok.warnSoft, Tok.warnInk, t('status.cekLanjut')),
+      ScanStatus.berisiko => (Tok.dangerSoft, Tok.danger, t('status.berisiko')),
     };
 
     return Container(

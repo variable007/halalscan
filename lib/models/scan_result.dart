@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../services/l10n.dart';
+
 enum ScanStatus { aman, cekLanjut, berisiko }
 
 class ScanResult {
@@ -32,11 +34,11 @@ class ScanResult {
   String statusLabel() {
     switch (status) {
       case ScanStatus.aman:
-        return 'AMAN';
+        return t('status.aman');
       case ScanStatus.cekLanjut:
-        return 'CEK LANJUT';
+        return t('status.cekLanjut');
       case ScanStatus.berisiko:
-        return 'BERISIKO';
+        return t('status.berisiko');
     }
   }
 

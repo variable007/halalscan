@@ -8,8 +8,20 @@ class Additive {
   final String namaEn;
   final String kategori; // aman | syubhat | berisiko
   final String catatan;
+  final String? catatanEn;
 
-  const Additive(this.kode, this.namaId, this.namaEn, this.kategori, this.catatan);
+  const Additive(
+    this.kode,
+    this.namaId,
+    this.namaEn,
+    this.kategori,
+    this.catatan, [
+    this.catatanEn,
+  ]);
+
+  /// Alasan sesuai bahasa aktif. Falls back ke Bahasa Indonesia.
+  String note(bool isEn) =>
+      (isEn ? catatanEn : null) ?? catatan;
 }
 
 const List<Additive> kAdditives = [
