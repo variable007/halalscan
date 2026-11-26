@@ -237,6 +237,33 @@ class _ResultScreenState extends State<ResultScreen> {
                     ),
                     const SizedBox(height: 12),
                   ]
+                  else if (r.cloudError != null) ...[
+                    Container(
+                      padding: const EdgeInsets.all(13),
+                      decoration: BoxDecoration(
+                        color: const Color(0x1AB45309),
+                        borderRadius: BorderRadius.circular(Tok.radiusSm),
+                      ),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Icon(Icons.cloud_off_rounded,
+                              size: 14, color: Color(0xFFB45309)),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                                'AI deep-check unavailable (${r.cloudError}). '
+                                'The on-device verdict stands.',
+                                style: tx(
+                                    size: 11.5,
+                                    color: const Color(0xFFB45309),
+                                    height: 1.45)),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                  ]
                   else if (r.perluCloud && !r.cloudDone) ...[
                     Container(
                       padding: const EdgeInsets.all(13),

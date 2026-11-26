@@ -15,6 +15,7 @@ class ScanResult {
   final bool cloudDone;
   final String? rawText;
   final bool perluCloud;
+  final String? cloudError;
   final String? country;
 
   ScanResult({
@@ -28,6 +29,7 @@ class ScanResult {
     this.cloudDone = false,
     this.rawText,
     this.perluCloud = false,
+    this.cloudError,
     this.country,
   });
 

@@ -119,10 +119,15 @@ class AiScanService {
       ]);
       return response.text;
     } catch (e) {
+      lastCloudError = e.toString();
       debugPrint('cloudDeepCheck error: $e');
       return null;
     }
   }
+
+  /// Last cloud failure reason (empty = no failure yet), surfaced in the
+  /// result screen so a silent AI hang is never mistaken for a slow model.
+  String lastCloudError = '';
 
   // ---- helpers ----
 

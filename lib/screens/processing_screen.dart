@@ -80,7 +80,27 @@ class _ProcessingScreenState extends State<ProcessingScreen> {
       if (text.isNotEmpty) {
         final explanation =
             await AiScanService.instance.cloudDeepCheck(text);
-        if (!mounted || explanation == null) return;
+        if (!mounted) return;
+        if (explanation == null) {
+          // Failed (offline / App Check / quota) — surface why in the
+          // result screen instead of spinning forever.
+          setState(() {
+            _result = ScanResult(
+              timestamp: result.timestamp,
+              productName: result.productName,
+              status: result.status,
+              confidence: result.confidence,
+              issues: result.issues,
+              isOnDevicePath: result.isOnDevicePath,
+              cloudDone: false,
+              perluCloud: result.perluCloud,
+              rawText: result.rawText,
+              cloudExplanation: null,
+              cloudError: AiScanService.instance.lastCloudError,
+            );
+          });
+          return;
+        }
         setState(() {
           _result = ScanResult(
             timestamp: result.timestamp,
