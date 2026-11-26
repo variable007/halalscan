@@ -34,6 +34,9 @@ class FirebaseInit {
         gAppCheckDebugToken.value = token;
         debugPrint('App Check debug token: $token');
       });
+      // Explicitly fetch: onTokenChange only fires after a fetch/exchange.
+      final debugToken = await FirebaseAppCheck.instance.getToken();
+      gAppCheckDebugToken.value = debugToken;
       return true;
     } catch (e) {
       debugPrint('Firebase init failed (app keeps running offline): $e');
