@@ -107,6 +107,7 @@ class _ProcessingScreenState extends State<ProcessingScreen> {
               cloudDone: false,
               perluCloud: result.perluCloud,
               rawText: result.rawText,
+              nutritionLikely: result.nutritionLikely,
               cloudExplanation: null,
               cloudError: AiScanService.instance.lastCloudError,
             );
@@ -124,6 +125,7 @@ class _ProcessingScreenState extends State<ProcessingScreen> {
             cloudDone: true,
             perluCloud: result.perluCloud,
             rawText: result.rawText,
+            nutritionLikely: result.nutritionLikely,
             cloudExplanation: explanation,
           );
         });

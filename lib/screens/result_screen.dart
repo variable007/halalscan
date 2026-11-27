@@ -83,6 +83,39 @@ class _ResultScreenState extends State<ResultScreen> {
                   ScanTile(result: r, hideChevron: true),
                   const SizedBox(height: 12),
 
+                  // ---- nutrition panel detected → redirect user ----
+                  if (r.nutritionLikely) ...[
+                    Container(
+                      padding: const EdgeInsets.all(13),
+                      decoration: BoxDecoration(
+                        color: Tok.warnSoft,
+                        borderRadius: BorderRadius.circular(Tok.radiusSm),
+                        border: Border.all(
+                            color: Tok.warn.withValues(alpha: 0.4)),
+                      ),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Icon(Icons.info_outline_rounded,
+                              size: 16, color: Tok.warnInk),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              'This looks like the nutrition panel — please '
+                              'scan the ingredients (Komposisi) list.',
+                              style: tx(
+                                  size: 12,
+                                  weight: FontWeight.w700,
+                                  color: Tok.warnInk,
+                                  height: 1.45),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                  ],
+
                   // ---- verdict bar ----
                   Container(
                     padding: const EdgeInsets.symmetric(
@@ -269,8 +302,9 @@ class _ResultScreenState extends State<ResultScreen> {
                           const SizedBox(width: 8),
                           Expanded(
                             child: Text(
-                                'AI deep-check unavailable (${r.cloudError}). '
-                                'The on-device verdict stands.',
+                                "You're offline — this verdict is from the "
+                                'on-device check only. Deep-check will run '
+                                "when you're back online.",
                                 style: tx(
                                     size: 11.5,
                                     color: const Color(0xFFB45309),

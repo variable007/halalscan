@@ -59,9 +59,9 @@ class AiScanService {
       }
     }
 
-    // Bahan tak dikenal cukup banyak → turunkan keyakinan, dorong ke cloud.
-    final unknown = ingredients.length - known;
-    if (unknown >= 3 && worst < 2) worst = 1;
+    // Unknown ingredients only lower confidence (pushes cloud deep-check);
+    // they never raise the verdict to CHECK on their own — CHECK requires
+    // at least one flagged ingredient (no "CHECK — 0 ingredients").
 
     final status = worst == 2
         ? ScanStatus.berisiko
@@ -85,7 +85,7 @@ class AiScanService {
       cloudDone: false,
       perluCloud: perluCloud,
       rawText: cleaned,
-      nutritionLikely: false,
+      nutritionLikely: _isNutritionPanel(cleaned),
     );
   }
 
@@ -155,6 +155,38 @@ class AiScanService {
 
   // ---- helpers ----
 
+  static final RegExp _nutritionRe = RegExp(
+    r'(takaran saji|sajian per kemasan|serving size|servings? per|'
+    r'energi total|total energy|calories|kalori|kkal|kcal|'
+    r'lemak total|total fat|lemak jenuh|saturated fat|trans fat|'
+    r'kolesterol|cholesterol|natrium|sodium|karbohidrat|carbohydrate|'
+    r'serat pangan|dietary fiber|gula total|total sugars?|protein|'
+    r'%\s*akg|akg|daily value|vitamin [a-z0-9]+|kalsium|calcium|zat besi|iron|'
+    r'informasi nilai gizi|nutrition (facts|information))',
+    caseSensitive: false,
+  );
+
+  /// True when the OCR text is dominated by a nutrition-facts panel rather
+  /// than an ingredient list.
+  bool _isNutritionPanel(String text) {
+    final lines = text
+        .split('\n')
+        .map((l) => l.trim())
+        .where((l) => l.isNotEmpty)
+        .toList();
+    if (lines.isEmpty) return false;
+    final hits = lines.where((l) => _nutritionRe.hasMatch(l)).length;
+    final hasIngredientHeader = RegExp(r'(komposisi|ingredients?|bahan)\s*:',
+            caseSensitive: false)
+        .hasMatch(text);
+    return !hasIngredientHeader && hits >= 3 && hits / lines.length >= 0.3;
+  }
+
+  /// Drop nutrition-panel tokens so they are never counted as ingredients.
+  bool _isNutritionToken(String s) =>
+      _nutritionRe.hasMatch(s) || RegExp(r'^[\d\s.,%]+(g|mg|kkal|kcal|%)?$',
+          caseSensitive: false).hasMatch(s);
+
   String _cleanText(String raw) {
     var t = raw.replaceAll('\r', '');
     t = t.replaceAll(RegExp(r'[^\S\n]+'), ' ');
@@ -171,6 +203,7 @@ class AiScanService {
         .map((s) => s.trim())
         .map((s) => s.replaceAll(RegExp(r'^[\-\*\d\.\)\s]+'), '').trim())
         .where((s) => s.length >= 2 && s.length <= 60)
+        .where((s) => !_isNutritionToken(s))
         .toList();
   }
 
