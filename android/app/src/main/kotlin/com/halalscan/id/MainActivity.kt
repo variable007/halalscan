@@ -91,7 +91,12 @@ object HybridAi {
     suspend fun checkAndDownload() {
         try {
             val status = FirebaseAIOnDevice.checkStatus()
-            modelStatus = status.toString()
+            modelStatus = when (status) {
+                OnDeviceModelStatus.AVAILABLE -> "AVAILABLE"
+                OnDeviceModelStatus.DOWNLOADABLE -> "DOWNLOADABLE"
+                OnDeviceModelStatus.DOWNLOADING -> "DOWNLOADING"
+                else -> "UNAVAILABLE"
+            }
             Log.i(TAG, "onDeviceModelStatus=$status")
             when (status) {
                 OnDeviceModelStatus.DOWNLOADABLE -> {

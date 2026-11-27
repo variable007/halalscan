@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../services/l10n.dart';
 import '../../theme/ui.dart';
+import '../additive_library_screen.dart';
 import 'v2_tokens.dart';
 
 /// "Ingredients to watch out for" card — Home v2 mockup (ing-card).
@@ -60,7 +61,10 @@ class V2IngredientCard extends StatelessWidget {
           const SizedBox(height: 6),
           for (final row in _rows) _IngRow(code: row.code, name: row.name, desc: row.desc),
           GestureDetector(
-            onTap: () {}, // TODO: full ingredient encyclopedia screen
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute(
+                  builder: (_) => const AdditiveLibraryScreen()),
+            ),
             behavior: HitTestBehavior.opaque,
             child: Container(
               height: 44,

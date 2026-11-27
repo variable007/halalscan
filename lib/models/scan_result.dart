@@ -35,6 +35,30 @@ class ScanResult {
     this.nutritionLikely = false,
   });
 
+  /// Copy with cloud/deep-check fields replaced — used when the cloud answer
+  /// lands after the result screen is already open.
+  ScanResult copyWith({
+    String? productName,
+    String? cloudExplanation,
+    bool? cloudDone,
+    String? cloudError,
+  }) =>
+      ScanResult(
+        timestamp: timestamp,
+        productName: productName ?? this.productName,
+        status: status,
+        issues: issues,
+        confidence: confidence,
+        isOnDevicePath: isOnDevicePath,
+        cloudExplanation: cloudExplanation ?? this.cloudExplanation,
+        cloudDone: cloudDone ?? this.cloudDone,
+        rawText: rawText,
+        perluCloud: perluCloud,
+        cloudError: cloudError ?? this.cloudError,
+        country: country,
+        nutritionLikely: nutritionLikely,
+      );
+
   String statusLabel() {
     switch (status) {
       case ScanStatus.aman:

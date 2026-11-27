@@ -52,7 +52,7 @@ class _AppShellState extends State<AppShell> {
             minScaleFactor: 1.0,
             maxScaleFactor: 1.1,
             child: SizedBox(
-              height: 64,
+              height: 70,
               child: Row(
                 children: [
                   _tab(0, Icons.home_rounded, t('nav.home')),
@@ -138,7 +138,7 @@ class _AppShellState extends State<AppShell> {
           label: label,
           selected: active,
           child: Column(
-            mainAxisAlignment: MainAxisAlignment.end,
+            mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Icon(icon,
                   size: 24,

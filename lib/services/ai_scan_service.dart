@@ -7,6 +7,9 @@ import '../data/additive_data.dart';
 import '../models/scan_result.dart';
 import 'hybrid_ai_service.dart';
 
+/// Cloud deep-check lifecycle for the current scan.
+enum CloudPhase { idle, waiting, done, failed }
+
 /// Layanan analisis AI hybrid (FR-02, FR-04, FR-05).
 ///
 /// Pipeline on-device:
@@ -21,6 +24,44 @@ class AiScanService {
 
   final TextRecognizer _recognizer =
       TextRecognizer(script: TextRecognitionScript.latin);
+
+  // ---- live cloud deep-check state ----
+  //
+  // The cloud answer can land after the user has already opened the result
+  // screen (fire-and-forget). ResultScreen, ProcessingScreen and the manual
+  // input flow all listen to [cloudState] instead of holding a frozen
+  // ScanResult snapshot, so the pending hint always resolves.
+
+  /// Cloud deep-check phase for the current scan.
+  CloudPhase cloudPhase = CloudPhase.idle;
+
+  /// Last cloud explanation (null until it lands).
+  String? cloudExplanation;
+
+  /// Last cloud failure reason (empty = none yet).
+  String cloudError = '';
+
+  /// Live replacement ScanResult; listens update the open result screen.
+  final ValueNotifier<ScanResult?> cloudResult = ValueNotifier(null);
+
+  /// Cloud deep-check the currently processed text, publishing the result
+  /// both as a return value and through [cloudResult] so late subscribers
+  /// (already-open screens) get the answer too.
+  Future<String?> runCloudDeepCheck(String ingredientsText) async {
+    cloudPhase = CloudPhase.waiting;
+    cloudError = '';
+    cloudExplanation = null;
+    final explanation = await cloudDeepCheck(ingredientsText);
+    if (explanation == null) {
+      cloudPhase = CloudPhase.failed;
+    } else {
+      cloudPhase = CloudPhase.done;
+      cloudExplanation = explanation;
+      cloudResult.value =
+          cloudResult.value?.copyWith(cloudExplanation: explanation, cloudDone: true);
+    }
+    return explanation;
+  }
 
   /// OCR foto komposisi lalu triase on-device.
   Future<ScanResult> scanImagePath(String imagePath) async {
@@ -121,7 +162,7 @@ class AiScanService {
       ]);
       return response.text;
     } catch (e) {
-      lastCloudError = e.toString();
+      cloudError = e.toString();
       debugPrint('cloudDeepCheck error: $e');
       return null;
     }
@@ -149,9 +190,8 @@ class AiScanService {
   String lastInferenceSource = 'UNKNOWN';
 
 
-  /// Last cloud failure reason (empty = no failure yet), surfaced in the
-  /// result screen so a silent AI hang is never mistaken for a slow model.
-  String lastCloudError = '';
+  /// Back-compat alias for the last cloud failure reason.
+  String get lastCloudError => cloudError;
 
   // ---- helpers ----
 

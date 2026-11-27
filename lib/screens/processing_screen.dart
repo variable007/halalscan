@@ -36,6 +36,7 @@ class _ProcessingScreenState extends State<ProcessingScreen> {
 
   ScanResult? _result;
   bool _cloudDone = false;
+  CloudPhase _cloudPhase = CloudPhase.idle;
 
   @override
   void initState() {
@@ -84,54 +85,42 @@ class _ProcessingScreenState extends State<ProcessingScreen> {
     });
 
     // Firebase AI Logic deep-check (FR-05): runs after the on-device
-    // verdict, only when the triage says it's needed. Fire-and-forget —
-    // the result screen shows the explanation once it arrives.
+    // verdict, only when the triage says it's needed. The service publishes
+    // the answer through `cloudResult`, so the result screen keeps listening
+    // instead of holding a frozen snapshot.
     if (result.perluCloud && !_cloudDone) {
       _cloudDone = true;
       final text = result.rawText ?? '';
       if (text.isNotEmpty) {
+        AiScanService.instance.cloudResult.value = result;
+        setState(() => _cloudPhase = CloudPhase.waiting);
         final explanation =
-            await AiScanService.instance.cloudDeepCheck(text);
+            await AiScanService.instance.runCloudDeepCheck(text);
         if (!mounted) return;
-        if (explanation == null) {
-          // Failed (offline / App Check / quota) — surface why in the
-          // result screen instead of spinning forever.
-          setState(() {
-            _result = ScanResult(
-              timestamp: result.timestamp,
-              productName: result.productName,
-              status: result.status,
-              confidence: result.confidence,
-              issues: result.issues,
-              isOnDevicePath: result.isOnDevicePath,
-              cloudDone: false,
-              perluCloud: result.perluCloud,
-              rawText: result.rawText,
-              nutritionLikely: result.nutritionLikely,
-              cloudExplanation: null,
-              cloudError: AiScanService.instance.lastCloudError,
-            );
-          });
-          return;
-        }
         setState(() {
-          _result = ScanResult(
-            timestamp: result.timestamp,
-            productName: result.productName,
-            status: result.status,
-            confidence: result.confidence,
-            issues: result.issues,
-            isOnDevicePath: result.isOnDevicePath,
-            cloudDone: true,
-            perluCloud: result.perluCloud,
-            rawText: result.rawText,
-            nutritionLikely: result.nutritionLikely,
+          _cloudPhase = explanation == null
+              ? CloudPhase.failed
+              : CloudPhase.done;
+          _result = _result?.copyWith(
             cloudExplanation: explanation,
+            cloudDone: explanation != null,
+            cloudError: explanation == null
+                ? AiScanService.instance.cloudError
+                : null,
           );
+          AiScanService.instance.cloudResult.value = _result;
         });
       }
     }
   }
+
+  /// Step 3 title reflects the real cloud deep-check phase — it must not
+  /// keep saying "waiting" once the answer has landed.
+  String _cloudStepTitle() => switch (_cloudPhase) {
+        CloudPhase.done => t('proc.step3Done'),
+        CloudPhase.failed => t('proc.step3Failed'),
+        _ => t('proc.step3'),
+      };
 
   /// Sub-step 1 & 3 butuh jumlah bahan dinamis dari hasil scan.
   String _subFor(int i) {
@@ -231,8 +220,11 @@ class _ProcessingScreenState extends State<ProcessingScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: Column(
                 children: List.generate(_stepCount, (i) {
-                  final done = i < _step;
-                  final active = i == _step;
+                  final cloudSettled = _cloudPhase ==
+                          CloudPhase.done ||
+                      _cloudPhase == CloudPhase.failed;
+                  final done = i < _step || (i == 2 && cloudSettled);
+                  final active = i == _step && !(i == 2 && cloudSettled);
                   return Padding(
                     padding: const EdgeInsets.only(bottom: 13),
                     child: Row(
@@ -245,7 +237,9 @@ class _ProcessingScreenState extends State<ProcessingScreen> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                t(_titleKeys[i]),
+                                i == 2
+                                    ? _cloudStepTitle()
+                                    : t(_titleKeys[i]),
                                 style: tx(
                                   size: 12.5,
                                   weight: FontWeight.w700,

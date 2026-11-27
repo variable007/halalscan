@@ -84,18 +84,33 @@ class _HomeScreenV2State extends State<HomeScreenV2> {
     );
   }
 
-  /// "Try a sample label" — canned composition straight to a full result.
+  /// "Try a sample label" — runs the REAL pipeline (on-device triage +
+  /// cloud deep-check) so the demo matches a genuine scan instead of
+  /// popping a pre-baked verdict out of nowhere. It is NOT written to the
+  /// scan history, so a fresh install stays empty and honest.
   Future<void> _runSample() async {
+    if (_busy) return;
     setState(() => _busy = true);
-    await Future.delayed(const Duration(milliseconds: 250));
-    final result = AiScanService.instance.scanFromText(_sampleIngredients);
-    await HistoryStore.instance.add(result);
-    if (!mounted) return;
-    setState(() => _busy = false);
-    Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => ResultScreen(result: result)),
-    );
-    if (mounted) await _refresh();
+    try {
+      final result = AiScanService.instance.scanFromText(_sampleIngredients);
+      // Publish to the live cloud channel so the result screen picks up the
+      // explanation even though it is opened after the request started.
+      AiScanService.instance.cloudResult.value =
+          result.copyWith(productName: t('result.sampleName'));
+      if (result.perluCloud) {
+        AiScanService.instance.runCloudDeepCheck(result.rawText ?? '');
+      }
+      if (!mounted) return;
+      Navigator.of(context).push(
+        MaterialPageRoute(
+          builder: (_) => ResultScreen(
+            result: result.copyWith(productName: t('result.sampleName')),
+          ),
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
   }
 
   bool _busy = false;
@@ -112,6 +127,16 @@ class _HomeScreenV2State extends State<HomeScreenV2> {
 
   @override
   Widget build(BuildContext context) {
+    // Subscribe so the greeting updates the moment the display name is
+    // changed in Settings (Home lives inside an IndexedStack and would
+    // otherwise never rebuild).
+    return AnimatedBuilder(
+      animation: UserProfile.instance,
+      builder: (context, _) => _buildBody(),
+    );
+  }
+
+  Widget _buildBody() {
     return Scaffold(
       backgroundColor: V2.page,
       body: SingleChildScrollView(

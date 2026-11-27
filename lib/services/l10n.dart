@@ -26,8 +26,8 @@ const Map<String, String> _strings = {
   'nav.history': 'History',
   'nav.scanSemantic': 'Scan ingredients',
   // home
-  'home.greeting': 'Assalamu’alaikum, {name} 👋',
-  'home.greetingAnon': 'Assalamu’alaikum 👋',
+  'home.greeting': 'Welcome, {name} 👋',
+  'home.greetingAnon': 'Welcome 👋',
   'home.headline': 'Scan the ingredient label,\nknow the halal risk in seconds.',
   'home.cta': 'SCAN',
   'home.ctaSub': 'Tap to scan the ingredient list',
@@ -43,6 +43,9 @@ const Map<String, String> _strings = {
   'home.eduTitle': 'Ingredients to watch out for',
   'home.eduSub': 'Commonly flagged ingredients',
   'home.eduSeeAll': 'Learn more',
+  'home.eduTitleScreen': 'Ingredient encyclopedia',
+  'home.eduSearch': 'Search additive name or E-code',
+  'home.eduEmpty': 'No additives match that search.',
   'home.galleryRow': 'or choose from gallery',
   'home.sampleBtn': 'Try a sample label',
   'home.sampleCaption': 'See a full result instantly — no product needed',
@@ -111,6 +114,8 @@ const Map<String, String> _strings = {
   'proc.step2': 'On-device triage',
   'proc.step2Sub': 'matched against 200+ local additive entries',
   'proc.step3': 'Cloud deep-check — waiting',
+  'proc.step3Done': 'Cloud deep-check — done',
+  'proc.step3Failed': 'Cloud deep-check — offline',
   'proc.step3Sub':
       '{n} ambiguous ingredient (E471). You can open the early result now; '
       'deep-check resumes automatically when the network returns',
@@ -139,7 +144,8 @@ const Map<String, String> _strings = {
   'result.berisikoDesc': '{n} non-halal ingredients found',
   'result.amanSummary': 'Common ingredients, nothing suspicious.',
   'result.amanSummaryList': '{list} etc. — nothing suspicious.',
-  'result.noName': 'Unnamed product',
+  'result.noName': 'Scanned label',
+  'result.sampleName': 'Sample label',
   'result.cekLanjutTag': 'CHECK',
   // status
   'status.aman': 'SAFE',

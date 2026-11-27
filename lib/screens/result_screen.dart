@@ -28,7 +28,20 @@ class _ResultScreenState extends State<ResultScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final r = widget.result;
+    // Listen to the live cloud deep-check state so an answer that lands
+    // after this screen opened still updates the explanation card (instead
+    // of the pending spinner spinning forever).
+    return ValueListenableBuilder<ScanResult?>(
+      valueListenable: AiScanService.instance.cloudResult,
+      builder: (context, live, _) => _buildBody(live),
+    );
+  }
+
+  Widget _buildBody(ScanResult? live) {
+    // Only adopt the live result when it belongs to THIS scan.
+    final r = (live != null && live.timestamp == widget.result.timestamp)
+        ? live
+        : widget.result;
 
     final (verdictColor, verdictIcon, verdictInk) = switch (r.status) {
       ScanStatus.aman => (Tok.safe, Icons.check_rounded, Colors.white),
@@ -102,7 +115,7 @@ class _ResultScreenState extends State<ResultScreen> {
                           Expanded(
                             child: Text(
                               'This looks like the nutrition panel — please '
-                              'scan the ingredients (Komposisi) list.',
+                              'scan the ingredients list on the pack.',
                               style: tx(
                                   size: 12,
                                   weight: FontWeight.w700,

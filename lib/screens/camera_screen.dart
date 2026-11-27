@@ -18,7 +18,6 @@ class CameraScreen extends StatefulWidget {
 }
 
 class _CameraScreenState extends State<CameraScreen> {
-  bool _flashOn = false;
 
   @override
   Widget build(BuildContext context) {
@@ -91,42 +90,6 @@ class _CameraScreenState extends State<CameraScreen> {
             ),
             Positioned(
               top: 12,
-              right: 12,
-              child: GestureDetector(
-                onTap: () => setState(() => _flashOn = !_flashOn),
-                behavior: HitTestBehavior.opaque,
-                child: Container(
-                  height: 34,
-                  padding: const EdgeInsets.symmetric(horizontal: 11),
-                  decoration: BoxDecoration(
-                    color: Colors.black.withValues(alpha: 0.55),
-                    borderRadius: BorderRadius.circular(999),
-                    border: Border.all(
-                        color: Colors.white.withValues(alpha: 0.12)),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        _flashOn ? Icons.flash_on : Icons.flash_off,
-                        size: 15,
-                        color: _flashOn ? Tok.em : const Color(0xFF9AA79C),
-                      ),
-                      const SizedBox(width: 5),
-                      Text(
-                        _flashOn ? t('camera.flashOn') : t('camera.flashOff'),
-                        style: tx(
-                            size: 11.5,
-                            weight: FontWeight.w600,
-                            color: const Color(0xFFF2F5F2)),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-            Positioned(
-              top: 12,
               left: 0,
               right: 0,
               child: Center(
@@ -173,7 +136,7 @@ class _CameraScreenState extends State<CameraScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text('KOMPOSISI / INGREDIENTS',
+              Text('INGREDIENTS',
                   style: tx(
                       size: 9,
                       weight: FontWeight.w800,
@@ -181,10 +144,9 @@ class _CameraScreenState extends State<CameraScreen> {
                       color: const Color(0xFF333333))),
               const SizedBox(height: 4),
               Text(
-                'Gula, tepung terigu, minyak nabati (mengandung '
-                'antioksidan TBHQ), kakao bubuk, susu bubuk, '
-                'pengemulsi lesitin kedelai (E322), garam, '
-                'perisa sintetik vanila...',
+                'Sugar, wheat flour, vegetable oil (contains TBHQ '
+                'antioxidant), cocoa powder, milk powder, soy lecithin '
+                'emulsifier (E322), salt, synthetic vanilla flavouring...',
                 style: tx(
                     size: 6.8,
                     color: const Color(0xFF555555),
