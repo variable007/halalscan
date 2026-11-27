@@ -31,7 +31,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   static const _slides = [
     _Slide(
-      emoji: '📸',
+      asset: 'assets/images/onb_1.png',
       accent: Tok.emSolid,
       title: 'Scan smarter.\nEat halal.',
       sub:
@@ -39,7 +39,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           'on-device and gives you a risk verdict in seconds — even offline.',
     ),
     _Slide(
-      emoji: '🔬',
+      asset: 'assets/images/onb_2.png',
       accent: Tok.warnInk,
       title: 'Know what\u2019s inside.',
       sub:
@@ -47,7 +47,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           'explained in plain language, so you always know what to check.',
     ),
     _Slide(
-      emoji: '🗂️',
+      asset: 'assets/images/onb_3.png',
       accent: Tok.safe,
       title: 'Track your history.',
       sub:
@@ -176,7 +176,17 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 boxShadow: Tok.shadowSoft,
               ),
               alignment: Alignment.center,
-              child: Text(s.emoji, style: const TextStyle(fontSize: 64)),
+              clipBehavior: Clip.antiAlias,
+              child: Padding(
+                padding: const EdgeInsets.all(14),
+                child: Image.asset(
+                  s.asset,
+                  width: 122,
+                  height: 122,
+                  fit: BoxFit.contain,
+                  filterQuality: FilterQuality.high,
+                ),
+              ),
             ),
             const SizedBox(height: 40),
             Text(
@@ -197,12 +207,12 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
 class _Slide {
   const _Slide({
-    required this.emoji,
+    required this.asset,
     required this.accent,
     required this.title,
     required this.sub,
   });
-  final String emoji;
+  final String asset;
   final Color accent;
   final String title;
   final String sub;

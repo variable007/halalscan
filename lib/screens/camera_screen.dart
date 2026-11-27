@@ -30,7 +30,6 @@ class _CameraScreenState extends State<CameraScreen> {
             _header(),
             Expanded(child: _viewfinder()),
             _shutterRow(),
-            _flashToggle(),
           ],
         ),
       ),
@@ -87,6 +86,42 @@ class _CameraScreenState extends State<CameraScreen> {
                   dashWidth: 6,
                   dashGap: 4,
                   strokeWidth: 2,
+                ),
+              ),
+            ),
+            Positioned(
+              top: 12,
+              right: 12,
+              child: GestureDetector(
+                onTap: () => setState(() => _flashOn = !_flashOn),
+                behavior: HitTestBehavior.opaque,
+                child: Container(
+                  height: 34,
+                  padding: const EdgeInsets.symmetric(horizontal: 11),
+                  decoration: BoxDecoration(
+                    color: Colors.black.withValues(alpha: 0.55),
+                    borderRadius: BorderRadius.circular(999),
+                    border: Border.all(
+                        color: Colors.white.withValues(alpha: 0.12)),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        _flashOn ? Icons.flash_on : Icons.flash_off,
+                        size: 15,
+                        color: _flashOn ? Tok.em : const Color(0xFF9AA79C),
+                      ),
+                      const SizedBox(width: 5),
+                      Text(
+                        _flashOn ? t('camera.flashOn') : t('camera.flashOff'),
+                        style: tx(
+                            size: 11.5,
+                            weight: FontWeight.w600,
+                            color: const Color(0xFFF2F5F2)),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -168,7 +203,7 @@ class _CameraScreenState extends State<CameraScreen> {
 
   // ---- shutter row ----
   Widget _shutterRow() => Padding(
-        padding: const EdgeInsets.fromLTRB(24, 14, 24, 2),
+        padding: const EdgeInsets.fromLTRB(24, 16, 24, 22),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceAround,
           children: [
@@ -193,29 +228,6 @@ class _CameraScreenState extends State<CameraScreen> {
               icon: Icons.keyboard_outlined,
               label: t('camera.manual'),
               onTap: () => _manualInput(context),
-            ),
-          ],
-        ),
-      );
-
-  // ---- flash toggle ----
-  Widget _flashToggle() => Padding(
-        padding: const EdgeInsets.only(bottom: 8, top: 6),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            GestureDetector(
-              onTap: () => setState(() => _flashOn = !_flashOn),
-              child: Icon(
-                _flashOn ? Icons.flash_on : Icons.flash_off,
-                color: _flashOn ? Tok.em : const Color(0xFF7D857D),
-                size: 18,
-              ),
-            ),
-            const SizedBox(width: 6),
-            Text(
-              _flashOn ? t('camera.flashOn') : t('camera.flashOff'),
-              style: tx(size: 11, color: const Color(0xFF7D857D)),
             ),
           ],
         ),

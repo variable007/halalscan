@@ -65,7 +65,15 @@ class _AppShellState extends State<AppShell> {
         ),
       );
 
-  Widget _scanTab() => Expanded(
+  Widget _scanTab() {
+    // On the Scan screen the nav goes flat: the camera already owns the only
+    // raised green control (the shutter), so no duplicated FAB.
+    final onScan = _idx == 1;
+    if (onScan) {
+      return _tab(1, Icons.document_scanner_outlined, t('nav.scan'),
+          activeColor: navv2.V2.greenBright);
+    }
+    return Expanded(
         child: GestureDetector(
           onTap: () => setState(() => _idx = 1),
           behavior: HitTestBehavior.opaque,
@@ -116,9 +124,11 @@ class _AppShellState extends State<AppShell> {
           ),
         ),
       );
+  }
 
-  Widget _tab(int i, IconData icon, String label) {
+  Widget _tab(int i, IconData icon, String label, {Color? activeColor}) {
     final active = _idx == i;
+    final on = activeColor ?? navv2.V2.greenSolid;
     return Expanded(
       child: GestureDetector(
         onTap: () => setState(() => _idx = i),
@@ -132,14 +142,13 @@ class _AppShellState extends State<AppShell> {
             children: [
               Icon(icon,
                   size: 24,
-                  color: active ? navv2.V2.greenSolid : navv2.V2.navIdle),
+                  color: active ? on : navv2.V2.navIdle),
               const SizedBox(height: 3),
               Text(label,
                   style: tx(
                       size: 12,
                       weight: active ? FontWeight.w700 : FontWeight.w600,
-                      color:
-                          active ? navv2.V2.greenSolid : navv2.V2.navIdle)),
+                      color: active ? on : navv2.V2.navIdle)),
             ],
           ),
         ),

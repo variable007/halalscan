@@ -23,6 +23,7 @@ class V2 {
 
   static const emptyIconBg = Color(0xFFE7F4EC);
   static const navIdle = Color(0xFF93A89A);
+  static const greenBright = Color(0xFF17C37F);
   static const chevSoft = Color(0xFFB9C9BE);
 
   static const radius = 20.0;
