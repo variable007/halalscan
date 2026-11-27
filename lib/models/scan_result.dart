@@ -14,6 +14,7 @@ class ScanResult {
   final String? cloudExplanation;
   final bool cloudDone;
   final String? rawText;
+  final bool nutritionLikely;
   final bool perluCloud;
   final String? cloudError;
   final String? country;
@@ -31,6 +32,7 @@ class ScanResult {
     this.perluCloud = false,
     this.cloudError,
     this.country,
+    this.nutritionLikely = false,
   });
 
   String statusLabel() {

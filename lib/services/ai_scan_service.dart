@@ -85,6 +85,7 @@ class AiScanService {
       cloudDone: false,
       perluCloud: perluCloud,
       rawText: cleaned,
+      nutritionLikely: false,
     );
   }
 

@@ -43,6 +43,10 @@ const Map<String, String> _strings = {
   'home.eduTitle': 'Ingredients to watch out for',
   'home.eduSub': 'Commonly flagged ingredients',
   'home.eduSeeAll': 'Learn more',
+  'home.galleryRow': 'or choose from gallery',
+  'home.sampleBtn': 'Try a sample label',
+  'home.sampleCaption': 'See a full result instantly — no product needed',
+  'home.emptySubV2': 'Your scan results will appear here.',
   // settings
   'settings.title': 'Settings',
   'settings.langSection': 'Language',

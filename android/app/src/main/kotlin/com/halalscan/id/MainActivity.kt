@@ -2,15 +2,16 @@ package com.halalscan.id
 
 import android.graphics.BitmapFactory
 import android.util.Log
-import com.google.firebase.Firebase
+import com.google.firebase.FirebaseApp
 import com.google.firebase.ai.FirebaseAI
-import com.google.firebase.ai.GenerativeBackend
 import com.google.firebase.ai.OnDeviceConfig
 import com.google.firebase.ai.InferenceMode
+import com.google.firebase.ai.type.GenerativeBackend
 import com.google.firebase.ai.type.PublicPreviewAPI
 import com.google.firebase.ai.ondevice.FirebaseAIOnDevice
 import com.google.firebase.ai.ondevice.OnDeviceModelStatus
 import com.google.firebase.ai.ondevice.DownloadStatus
+import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 import kotlinx.coroutines.CoroutineScope
@@ -80,7 +81,7 @@ object HybridAi {
     }
 
     private fun buildModel() =
-        FirebaseAI.getInstance(GenerativeBackend.googleAI())
+        FirebaseAI.getInstance(FirebaseApp.getInstance(), GenerativeBackend.googleAI())
             .generativeModel(
                 modelName = CLOUD_MODEL,
                 onDeviceConfig = OnDeviceConfig(mode = InferenceMode.PREFER_ON_DEVICE),
