@@ -30,6 +30,19 @@ android {
         versionCode = flutter.versionCode
         versionName = flutter.versionName
         signingConfig = signingConfigs.getByName("release")
+        // Release ships arm64 only. Without this, plugin prebuilt .so files
+        // for armeabi-v7a/x86_64 land in the APK next to our arm64-only
+        // Flutter engine, producing half-populated ABI dirs that Android
+        // rejects as an invalid package.
+        ndk {
+            abiFilters.add("arm64-v8a")
+        }
+    }
+
+    packaging {
+        jniLibs {
+            useLegacyPackaging = false
+        }
     }
 
     buildTypes {
