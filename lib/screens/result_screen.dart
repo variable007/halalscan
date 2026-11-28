@@ -26,6 +26,10 @@ class ResultScreen extends StatefulWidget {
 class _ResultScreenState extends State<ResultScreen> {
   bool _saved = false;
 
+  /// Latest live result (own scan only), used so saving persists the cloud
+  /// explanation that may have arrived after the screen opened.
+  ScanResult? _live;
+
   @override
   Widget build(BuildContext context) {
     // Listen to the live cloud deep-check state so an answer that lands
@@ -39,9 +43,11 @@ class _ResultScreenState extends State<ResultScreen> {
 
   Widget _buildBody(ScanResult? live) {
     // Only adopt the live result when it belongs to THIS scan.
-    final r = (live != null && live.timestamp == widget.result.timestamp)
+    final ownLive = (live != null && live.timestamp == widget.result.timestamp)
         ? live
-        : widget.result;
+        : null;
+    if (ownLive != null) _live = ownLive;
+    final r = ownLive ?? widget.result;
 
     final (verdictColor, verdictIcon, verdictInk) = switch (r.status) {
       ScanStatus.aman => (Tok.safe, Icons.check_rounded, Colors.white),
@@ -528,7 +534,9 @@ class _ResultScreenState extends State<ResultScreen> {
   }
 
   Future<void> _save() async {
-    await HistoryStore.instance.add(widget.result);
+    // Save the LIVE result so a cloud explanation that landed after this
+    // screen opened is persisted too, not the frozen constructor argument.
+    await HistoryStore.instance.add(_live ?? widget.result);
     if (!mounted) return;
     setState(() => _saved = true);
     ScaffoldMessenger.of(context).showSnackBar(

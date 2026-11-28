@@ -114,7 +114,7 @@ class _CameraScreenState extends State<CameraScreen> {
         ),
       );
 
-  // ---- label komposisi palsu (mockup .label-photo) ----
+  // ---- fake food label shown inside the viewfinder (mockup .label-photo) ----
   Widget _labelPhoto() => Transform.rotate(
         angle: -0.035,
         child: Container(

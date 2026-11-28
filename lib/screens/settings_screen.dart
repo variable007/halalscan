@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import '../services/history_store.dart';
 import '../services/hybrid_ai_service.dart';
@@ -7,7 +6,6 @@ import '../services/l10n.dart';
 import '../services/user_profile.dart';
 import '../theme/tok.dart';
 import '../theme/ui.dart';
-import '../main.dart' show kStaticAppCheckToken;
 
 /// Settings — grouped sections: General, AI paths, Data, About.
 class SettingsScreen extends StatefulWidget {
@@ -29,6 +27,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
     _nameCtrl = TextEditingController(text: UserProfile.instance.name);
     _refreshNanoStatus();
   }
+
+  /// Human-readable Nano status. Demo devices without AICore report
+  /// "UNAVAILABLE", which reads like a failure — say what it means.
+  String _nanoLabel(String raw) => switch (raw) {
+        'AVAILABLE' => 'READY · ON THIS DEVICE',
+        'DOWNLOADABLE' => 'AVAILABLE TO DOWNLOAD',
+        'DOWNLOADING' => 'DOWNLOADING…',
+        'CHECKING' => 'CHECKING…',
+        _ => 'NOT ON THIS DEVICE',
+      };
 
   Future<void> _refreshNanoStatus() async {
     final status = await HybridAiService.instance.modelStatus();
@@ -126,18 +134,22 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     // Gemini Nano status — live from the native hybrid bridge.
                     ValueListenableBuilder<String>(
                       valueListenable: _nanoStatus,
-                      builder: (context2, status, child2) => _pathRow(
-                        Icons.memory_rounded,
-                        'Gemini Nano (on-device model)',
-                        status,
-                        'On-device triage reasoning; auto-downloads when '
-                            'DOWNLOADABLE; falls back to cloud otherwise',
-                        badgeBg: status == 'AVAILABLE'
-                            ? Tok.safeSoft
-                            : Tok.warnSoft,
-                        badgeFg:
-                            status == 'AVAILABLE' ? Tok.safe : Tok.warn,
-                      ),
+                      builder: (context2, raw, child2) {
+                        final status = _nanoLabel(raw);
+                        final ready = raw == 'AVAILABLE';
+                        return _pathRow(
+                          Icons.memory_rounded,
+                          'Gemini Nano (on-device model)',
+                          status,
+                          ready
+                              ? 'On-device reasoning is active — triage runs '
+                                  'on this phone.'
+                              : 'Not available on this phone. Triage runs on '
+                                  'the local database and cloud deep-check.',
+                          badgeBg: ready ? Tok.safeSoft : Tok.warnSoft,
+                          badgeFg: ready ? Tok.safe : Tok.warn,
+                        );
+                      },
                     ),
                     const SizedBox(height: 10),
                     _pathRow(
@@ -205,7 +217,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                 width: 26, height: 26, fit: BoxFit.cover),
                           ),
                           const SizedBox(width: 8),
-                          Text('HalalScan v1.3.0',
+                          Text('HalalScan v1.3.1',
                             style: tx(
                                 size: 12.5,
                                 weight: FontWeight.w700,
@@ -217,56 +229,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       t('settings.about'),
                       style: tx(size: 11, color: Tok.mut, height: 1.45),
                     ),
-                    const SizedBox(height: 10),
-                    Container(
-                      padding: const EdgeInsets.all(8),
-                        decoration: BoxDecoration(
-                          color: Tok.bg,
-                          borderRadius: BorderRadius.circular(8),
-                          border: Border.all(color: Tok.line),
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text('App Check debug token',
-                                style: tx(
-                                    size: 10,
-                                    weight: FontWeight.w800,
-                                    color: Tok.mut)),
-                            const SizedBox(height: 4),
-                            Text(kStaticAppCheckToken,
-                                style: tx(size: 10, color: Tok.inkSoft),
-                                maxLines: 3,
-                                overflow: TextOverflow.ellipsis),
-                            const SizedBox(height: 6),
-                            GestureDetector(
-                              onTap: () async {
-                                await Clipboard.setData(ClipboardData(
-                                    text: kStaticAppCheckToken));
-                                if (!context.mounted) return;
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  const SnackBar(
-                                      content: Text(
-                                          'Debug token copied to clipboard')),
-                                );
-                              },
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 10, vertical: 6),
-                                decoration: BoxDecoration(
-                                  color: Tok.em,
-                                  borderRadius: BorderRadius.circular(6),
-                                ),
-                                child: Text('Copy token',
-                                    style: tx(
-                                        size: 10.5,
-                                        weight: FontWeight.w800,
-                                        color: Colors.white)),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
                   ],
                 ),
               ),

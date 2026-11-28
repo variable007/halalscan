@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../services/ai_scan_service.dart';
-import '../services/history_store.dart';
 import '../services/l10n.dart';
 import 'result_screen.dart';
 
@@ -33,13 +32,20 @@ class _ManualInputScreenState extends State<ManualInputScreen> {
       return;
     }
     setState(() => _busy = true);
-    await Future.delayed(const Duration(milliseconds: 250));
     final result = AiScanService.instance.scanFromText(text);
-    await HistoryStore.instance.add(result);
-    if (!mounted) return;
-    Navigator.of(context).pushReplacement(
-      MaterialPageRoute(builder: (_) => ResultScreen(result: result)),
-    );
+    // Publish the live result BEFORE navigating, then fire the cloud
+    // deep-check so the result screen (appearing right after) picks up the
+    // explanation as soon as it lands. Manual input previously never called
+    // the cloud path at all, so its pending hint could never resolve.
+    AiScanService.instance.cloudResult.value = result;
+    if (result.perluCloud) {
+      AiScanService.instance.runCloudDeepCheck(result.rawText ?? text);
+    }
+    if (mounted) {
+      Navigator.of(context).pushReplacement(
+        MaterialPageRoute(builder: (_) => ResultScreen(result: result)),
+      );
+    }
   }
 
   @override

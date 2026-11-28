@@ -68,9 +68,9 @@ const Map<String, String> _strings = {
       'Gemini via Firebase AI Logic — sends only the ingredient text.',
   'settings.privacySection': 'Privacy',
   'settings.privacy':
-      'Scan history is stored locally on the device (SharedPreferences). '
-      'No photos are sent to a server. When cloud deep-check is active, '
-      'only the ingredient text is sent.',
+      'Scan history is stored locally on this device. No photos ever leave '
+      'your phone. When the cloud deep-check runs, only the ingredient text '
+      'is sent — never the image.',
   'settings.aboutSection': 'About',
   'settings.about':
       'Initial screening powered by on-device AI. Not a halal status '
