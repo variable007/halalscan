@@ -147,7 +147,7 @@ class AiScanService {
           'doubtful (syubhat), or safe for halal consumption and why. '
           'Be concise (max 120 words). Never give a definitive halal or '
           'haram verdict; recommend checking official certification '
-          '(e.g. BPJPH) for certainty.',
+          'certification recognised in the user\'s country for certainty.',
         ),
         generationConfig: GenerationConfig(
           temperature: 0.2,

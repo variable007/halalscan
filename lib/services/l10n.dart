@@ -39,7 +39,7 @@ const Map<String, String> _strings = {
   'home.emptySub': 'Start with the SCAN button above.',
   'home.disclaimer':
       'HalalScan is an initial screening tool, not a halal certification. '
-      'Check official BPJPH certification for certainty.',
+      'Check the official halal certification recognised in your country.',
   'home.eduTitle': 'Ingredients to watch out for',
   'home.eduSub': 'Commonly flagged ingredients',
   'home.eduSeeAll': 'Learn more',
@@ -73,8 +73,8 @@ const Map<String, String> _strings = {
       'is sent — never the image.',
   'settings.aboutSection': 'About',
   'settings.about':
-      'Initial screening powered by on-device AI. Not a halal status '
-      'determination. Always check the official BPJPH halal mark on the pack.',
+      'Initial screening powered by on-device AI. Not a halal certification. '
+      'Always check the official halal mark recognised in your country.',
   // history
   'history.title': 'History',
   'history.searchHint': 'Search products...',
@@ -108,7 +108,8 @@ const Map<String, String> _strings = {
   'manual.empty': 'Type the ingredient list first.',
   // processing
   'proc.title': 'Analyzing…',
-  'proc.airplane': '✈ Airplane mode',
+  'proc.airplane': '✈ Offline',
+  'proc.online': '⚡ On-device',
   'proc.step1': 'Reading ingredient list',
   'proc.step1Sub': '{n} ingredients read from the photo, on-device',
   'proc.step2': 'On-device triage',
@@ -140,7 +141,8 @@ const Map<String, String> _strings = {
   'result.removedToast': 'Removed from History',
   'result.scanAgain': 'Scan Again',
   'result.tips':
-      'Tip: look for the Halal BPJPH logo or official halal certificate on the pack.',
+      'Look for the official halal mark recognised in your country — for '
+      'example BPJPH in Indonesia, JAKIM in Malaysia, or your local authority.',
   'result.amanDesc': 'No risky ingredients detected',
   'result.cekDesc': '{n} ingredients need source checking',
   'result.berisikoDesc': '{n} non-halal ingredients found',

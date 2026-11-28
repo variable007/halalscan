@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:halalscan/main.dart';
 import 'package:halalscan/theme/tok.dart';
+import 'package:halalscan/services/clock.dart';
 import 'package:halalscan/services/history_store.dart';
 import 'package:halalscan/models/scan_result.dart';
 import 'package:halalscan/screens/result_screen.dart';
@@ -39,9 +40,14 @@ void main() {
     }
   });
 
+  /// Fixed instant so any rendered clock text is identical on every run.
+  final fixedNow = DateTime(2026, 11, 12, 10, 24);
+
   Future<void> pumpApp(WidgetTester tester) async {
     SharedPreferences.setMockInitialValues({});
     await HistoryStore.instance.clear();
+    AppClock.now = () => fixedNow;
+    addTearDown(AppClock.reset);
     tester.view.physicalSize = const Size(1170, 2532);
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
@@ -79,7 +85,7 @@ void main() {
     for (var i = 0; i < 12; i++) {
       await tester.pump(const Duration(milliseconds: 120));
     }
-    final now = DateTime.now();
+    final now = fixedNow;
     await HistoryStore.instance.add(ScanResult(
       timestamp: now,
       productName: 'Choco Pie Korea',

@@ -7,6 +7,13 @@ import 'v2_tokens.dart';
 /// headline, one line of explanation, primary CTA, and a 3-step "how it
 /// works" card. Summary card, filter chips and live search are deliberately
 /// NOT rendered here — showing "0 Safe · 0 Check · 0 Risky" reads as broken.
+/// Empty history state (mockup `.empty-hero`): animated scan frame, one
+/// headline, one line of explanation, primary CTA, and a 3-step "how it
+/// works" card. Summary card, filter chips and live search are deliberately
+/// NOT rendered here — showing "0 Safe · 0 Check · 0 Risky" reads as broken.
+///
+/// Layout is compacted and stretched to the viewport so the privacy note at
+/// the bottom stays visible without scrolling on a normal phone.
 class V2HistoryEmpty extends StatelessWidget {
   const V2HistoryEmpty({super.key, required this.onScan});
 
@@ -14,129 +21,150 @@ class V2HistoryEmpty extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
-      child: Column(
-        children: [
-          const SizedBox(height: 18),
-          const _ScanIllustration(),
-          const SizedBox(height: 16),
-          Text(
-            'No products scanned yet',
-            textAlign: TextAlign.center,
-            style: tx(
-                size: 20,
-                weight: FontWeight.w800,
-                color: V2.ink,
-                height: 1.3),
+    return LayoutBuilder(
+      builder: (context, constraints) => SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(20, 4, 20, 12),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            minHeight: constraints.maxHeight - 16,
           ),
-          const SizedBox(height: 8),
-          Text(
-            'Scan your first ingredients label — the result is saved here '
-            'with its verdict and the reasons behind it.',
-            textAlign: TextAlign.center,
-            style: tx(size: 13.5, color: V2.inkSoft, height: 1.6),
-          ),
-          const SizedBox(height: 18),
-          SizedBox(
-            width: double.infinity,
-            height: 50,
-            child: ElevatedButton.icon(
-              onPressed: onScan,
-              icon: const Icon(Icons.document_scanner_outlined, size: 19),
-              label: const Text('Scan your first product'),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: V2.greenSolid,
-                foregroundColor: Colors.white,
-                elevation: 0,
-                textStyle: tx(size: 15, weight: FontWeight.w800),
-                shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14)),
-              ),
-            ),
-          ),
-          const SizedBox(height: 18),
-          Container(
-            padding: const EdgeInsets.fromLTRB(15, 14, 15, 14),
-            decoration: BoxDecoration(
-              color: V2.card,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: V2.line),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('HOW IT WORKS',
-                    style: tx(
-                        size: 11.5,
-                        weight: FontWeight.w800,
-                        color: V2.inkFaint,
-                        letterSpacing: 1.1)),
-                const SizedBox(height: 11),
-                _howRow('1', 'Photograph the ingredients',
-                    'Point the camera at the composition list on the pack.'),
-                _howRow('2', 'Get a verdict in seconds',
-                    'Safe, Check or Risky — plus which ingredients caused it.'),
-                _howRow('3', 'Stored on this device only',
-                    'No account, no photo upload. Search it again any time.'),
-              ],
-            ),
-          ),
-          const SizedBox(height: 14),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Icon(Icons.lock_outline_rounded,
-                  size: 15, color: V2.greenSolid),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  'Label photos never leave your phone. Scan history is '
-                  'stored locally on this device.',
-                  style: tx(size: 12, color: V2.inkSoft, height: 1.55),
+              Column(
+                children: [
+                  const SizedBox(height: 6),
+                  const _ScanIllustration(),
+                  const SizedBox(height: 10),
+                  Text(
+                    'No products scanned yet',
+                    textAlign: TextAlign.center,
+                    style: tx(
+                        size: 19,
+                        weight: FontWeight.w800,
+                        color: V2.ink,
+                        height: 1.25),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    'Scan your first ingredients label — the result is saved '
+                    'here with its verdict and the reasons behind it.',
+                    textAlign: TextAlign.center,
+                    style: tx(size: 13, color: V2.inkSoft, height: 1.5),
+                  ),
+                  const SizedBox(height: 14),
+                  SizedBox(
+                    width: double.infinity,
+                    height: 48,
+                    child: ElevatedButton.icon(
+                      onPressed: onScan,
+                      icon: const Icon(Icons.document_scanner_outlined,
+                          size: 19),
+                      label: const Text('Scan your first product'),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: V2.greenSolid,
+                        foregroundColor: Colors.white,
+                        elevation: 0,
+                        textStyle: tx(size: 15, weight: FontWeight.w800),
+                        shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(14)),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              Padding(
+                padding: const EdgeInsets.only(top: 14),
+                child: Container(
+                  padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+                  decoration: BoxDecoration(
+                    color: V2.card,
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: V2.line),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('HOW IT WORKS',
+                          style: tx(
+                              size: 11,
+                              weight: FontWeight.w800,
+                              color: V2.inkFaint,
+                              letterSpacing: 1.1)),
+                      const SizedBox(height: 8),
+                      _howRow('1', 'Photograph the ingredients',
+                          'Point the camera at the composition list on the pack.'),
+                      _howRow('2', 'Get a verdict in seconds',
+                          'Safe, Check or Risky — plus which ingredients caused it.'),
+                      _howRow('3', 'Stored on this device only',
+                          'No account, no photo upload. Search it again any time.',
+                          last: true),
+                    ],
+                  ),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.only(top: 10),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Padding(
+                      padding: EdgeInsets.only(top: 1),
+                      child: Icon(Icons.lock_outline_rounded,
+                          size: 14, color: V2.greenSolid),
+                    ),
+                    const SizedBox(width: 7),
+                    Expanded(
+                      child: Text(
+                        'Label photos never leave your phone. Scan history is '
+                        'stored locally on this device.',
+                        style: tx(size: 11.5, color: V2.inkSoft, height: 1.45),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],
           ),
-        ],
+        ),
       ),
     );
   }
 
-  Widget _howRow(String n, String title, String desc) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 7),
+  Widget _howRow(String n, String title, String desc, {bool last = false}) =>
+      Padding(
+        padding: EdgeInsets.only(top: 7, bottom: last ? 0 : 7),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Container(
-              width: 24,
-              height: 24,
+              width: 22,
+              height: 22,
               decoration: BoxDecoration(
                 color: const Color(0xFFE7F4EC),
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.circular(7),
               ),
               alignment: Alignment.center,
               child: Text(n,
                   style: tx(
-                      size: 12,
+                      size: 11.5,
                       weight: FontWeight.w800,
                       color: V2.greenSolid)),
             ),
-            const SizedBox(width: 11),
+            const SizedBox(width: 10),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(title,
                       style: tx(
-                          size: 13.5,
+                          size: 13,
                           weight: FontWeight.w700,
                           color: V2.ink,
-                          height: 1.35)),
-                  const SizedBox(height: 1),
+                          height: 1.3)),
                   Text(desc,
                       style: tx(
-                          size: 12.5, color: V2.inkSoft, height: 1.5)),
+                          size: 12, color: V2.inkSoft, height: 1.4)),
                 ],
               ),
             ),

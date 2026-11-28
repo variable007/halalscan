@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../models/scan_result.dart';
+import '../services/clock.dart';
 import '../services/history_store.dart';
 import '../services/l10n.dart';
 import '../theme/ui.dart';
@@ -409,7 +410,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
   }
 
   List<_Group> _group(List<ScanResult> items) {
-    final now = DateTime.now();
+    final now = AppClock.now();
     final today = DateTime(now.year, now.month, now.day);
     final yesterday = today.subtract(const Duration(days: 1));
 

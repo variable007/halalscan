@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../models/scan_result.dart';
+import '../../services/clock.dart';
 import '../../services/l10n.dart';
 import '../../theme/tok.dart';
 import '../../theme/ui.dart';
@@ -101,7 +102,7 @@ class ScanTileV2 extends StatelessWidget {
   }
 
   String _clock(DateTime d) {
-    final now = DateTime.now();
+    final now = AppClock.now();
     final hh = d.hour.toString().padLeft(2, '0');
     final mm = d.minute.toString().padLeft(2, '0');
     final stamp = '$hh.$mm';

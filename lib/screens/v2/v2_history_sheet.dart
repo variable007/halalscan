@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../models/scan_result.dart';
+import '../../services/clock.dart';
 import '../../theme/ui.dart';
 import 'v2_history_card.dart';
 import 'v2_tokens.dart';
@@ -338,7 +339,7 @@ class V2HistorySheet extends StatelessWidget {
       '${t.hour.toString().padLeft(2, '0')}.${t.minute.toString().padLeft(2, '0')}';
 
   static String _dayLabel(DateTime t) {
-    final now = DateTime.now();
+    final now = AppClock.now();
     final d = DateTime(t.year, t.month, t.day);
     final today = DateTime(now.year, now.month, now.day);
     if (d == today) return 'Today';

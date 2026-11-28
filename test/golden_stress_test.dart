@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:halalscan/main.dart';
 import 'package:halalscan/theme/tok.dart';
+import 'package:halalscan/services/clock.dart';
 import 'package:halalscan/services/history_store.dart';
 import 'package:halalscan/models/scan_result.dart';
 import 'package:halalscan/screens/result_screen.dart';
@@ -36,8 +37,11 @@ void main() {
   Future<void> seed() async {
     SharedPreferences.setMockInitialValues({});
     await HistoryStore.instance.clear();
+    // Frozen clock: rendered timestamps must be identical on every run.
+    AppClock.now = () => DateTime(2026, 11, 12, 10, 24);
+    addTearDown(AppClock.reset);
     await HistoryStore.instance.add(ScanResult(
-      timestamp: DateTime.now(),
+      timestamp: AppClock.now(),
       productName: 'Choco Pie Korea',
       status: ScanStatus.cekLanjut,
       issues: [
@@ -64,7 +68,8 @@ void main() {
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(const HalalScanApp());
-    for (var i = 0; i < 12; i++) {
+    // Splash holds ~1.7 s; pump past it so no timer is left pending.
+    for (var i = 0; i < 20; i++) {
       await tester.pump(const Duration(milliseconds: 120));
     }
     expect(tester.takeException(), isNull);
@@ -79,7 +84,7 @@ void main() {
       data: MediaQueryData(textScaler: TextScaler.linear(1.3)),
       child: HalalScanApp(),
     ));
-    for (var i = 0; i < 12; i++) {
+    for (var i = 0; i < 20; i++) {
       await tester.pump(const Duration(milliseconds: 120));
     }
     final ex = tester.takeException();

@@ -1,3 +1,5 @@
+import 'dart:io' show InternetAddress;
+
 import 'package:flutter/material.dart';
 
 import '../models/scan_result.dart';
@@ -38,10 +40,27 @@ class _ProcessingScreenState extends State<ProcessingScreen> {
   bool _cloudDone = false;
   CloudPhase _cloudPhase = CloudPhase.idle;
 
+  /// null = still checking, true = online, false = offline.
+  bool? _online;
+
   @override
   void initState() {
     super.initState();
+    _checkNetwork();
     _runPipeline();
+  }
+
+  /// Real connectivity probe — the header chip must never claim
+  /// "Airplane mode" while the device is actually online.
+  Future<void> _checkNetwork() async {
+    try {
+      final res = await InternetAddress.lookup('firebase.google.com')
+          .timeout(const Duration(seconds: 3));
+      final online = res.isNotEmpty && res.first.rawAddress.isNotEmpty;
+      if (mounted) setState(() => _online = online);
+    } catch (_) {
+      if (mounted) setState(() => _online = false);
+    }
   }
 
   Future<void> _runPipeline() async {
@@ -156,11 +175,21 @@ class _ProcessingScreenState extends State<ProcessingScreen> {
                           size: 14.5,
                           weight: FontWeight.w700,
                           color: Tok.ink)),
+                  // Network state is checked for real — never show
+                  // "Airplane mode" to a user who is online.
                   chip(
-                    text: t('proc.airplane'),
-                    bg: const Color(0xFFFFF7E6),
-                    fg: const Color(0xFF92600A),
-                    border: Tok.amberBorder,
+                    text: _online == null
+                        ? t('proc.online')
+                        : (_online! ? t('proc.online') : t('proc.airplane')),
+                    bg: (_online ?? true)
+                        ? const Color(0xFFE3F6E9)
+                        : const Color(0xFFFFF7E6),
+                    fg: (_online ?? true)
+                        ? const Color(0xFF0E7A4F)
+                        : const Color(0xFF92600A),
+                    border: (_online ?? true)
+                        ? const Color(0xFFBFE4CD)
+                        : Tok.amberBorder,
                   ),
                 ],
               ),
