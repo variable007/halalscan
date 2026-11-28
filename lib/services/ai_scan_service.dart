@@ -5,6 +5,7 @@ import 'package:google_mlkit_text_recognition/google_mlkit_text_recognition.dart
 
 import '../data/additive_data.dart';
 import '../models/scan_result.dart';
+import 'deep_check_prompt.dart';
 import 'hybrid_ai_service.dart';
 
 /// Cloud deep-check lifecycle for the current scan.
@@ -181,22 +182,15 @@ class AiScanService {
       final ai = FirebaseAI.googleAI();
       final model = ai.generativeModel(
         model: 'gemini-3.5-flash-lite',
-        systemInstruction: Content.system(
-          'You are a halal ingredient analyst. Given a product ingredient '
-          'list, explain in simple English which ingredients are risky, '
-          'doubtful (syubhat), or safe for halal consumption and why. '
-          'Be concise (max 120 words). Never give a definitive halal or '
-          'haram verdict; recommend checking official certification '
-          'certification recognised in the user\'s country for certainty.',
-        ),
+        systemInstruction: Content.system(kDeepCheckSystemPrompt),
         generationConfig: GenerationConfig(
           temperature: 0.2,
-          maxOutputTokens: 300,
+          maxOutputTokens: 450,
         ),
       );
       final response = await model.generateContent([
         Content.text(
-          'Analyze this ingredient list for halal concerns:\n\n'
+          'Product label text captured from the device:\n\n'
           '$ingredientsText',
         ),
       ]);

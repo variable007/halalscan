@@ -6,6 +6,7 @@ import '../../services/l10n.dart';
 import '../../theme/tok.dart';
 import '../../theme/ui.dart';
 import '../../widgets/scan_tile.dart' show StatusPill;
+import 'v2_history_card.dart';
 import 'v2_tokens.dart';
 
 /// Baris hasil pindai — Home v2 mockup style.
@@ -56,7 +57,9 @@ class ScanTileV2 extends StatelessWidget {
                 borderRadius: BorderRadius.circular(12),
               ),
               alignment: Alignment.center,
-              child: Text(_emoji(r), style: const TextStyle(fontSize: 21)),
+              // Same category icon as the History card: the two lists show the
+              // same scan, so they must show the same glyph.
+              child: Icon(V2HistoryCard.categoryIconOf(r), size: 22, color: _fg(r)),
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -131,19 +134,16 @@ class ScanTileV2 extends StatelessWidget {
     }
   }
 
-  String _emoji(ScanResult r) {
-    final name = (r.productName ?? '').toLowerCase();
-    if (name.contains('mie') || name.contains('ramen') || name.contains('noodle')) {
-      return '🍜';
+  /// Icon tint, identical to the History card so the same scan reads the same
+  /// way on both surfaces.
+  Color _fg(ScanResult r) {
+    switch (r.status) {
+      case ScanStatus.aman:
+        return Tok.safe;
+      case ScanStatus.cekLanjut:
+        return Tok.warnInk;
+      case ScanStatus.berisiko:
+        return Tok.danger;
     }
-    if (name.contains('gummy') || name.contains('permen')) return '🍬';
-    if (name.contains('rumput laut') || name.contains('keripik')) return '🍘';
-    if (name.contains('wafer') || name.contains('cokelat')) return '🍫';
-    if (name.contains('pie') || name.contains('biskuit') || name.contains('cookie')) {
-      return '🍪';
-    }
-    if (name.contains('susu')) return '🥛';
-    if (name.contains('jus') || name.contains('minum')) return '🧃';
-    return '🍪';
   }
 }

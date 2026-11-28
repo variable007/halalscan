@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../models/scan_result.dart';
 import '../services/history_store.dart';
 import '../services/ai_scan_service.dart';
+import '../services/deep_check_prompt.dart';
 import '../services/l10n.dart';
 import '../theme/tok.dart';
 import '../theme/ui.dart';
@@ -352,7 +353,7 @@ class _ResultScreenState extends State<ResultScreen> {
                             ],
                           ),
                           const SizedBox(height: 7),
-                          Text(r.cloudExplanation!,
+                          Text(deepCheckBody(r.cloudExplanation!),
                               style: tx(
                                   size: 12,
                                   color: Tok.ink,

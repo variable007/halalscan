@@ -166,7 +166,7 @@ class StatusPill extends StatelessWidget {
     return Container(
       padding: EdgeInsets.symmetric(
         horizontal: big ? 12 : 9,
-        vertical: big ? 6 : 4,
+        vertical: big ? 7 : 5,
       ),
       constraints: const BoxConstraints(maxWidth: 110),
       decoration: BoxDecoration(
@@ -178,10 +178,10 @@ class StatusPill extends StatelessWidget {
         child: Text(
           label,
           style: tx(
-            size: big ? 11 : 9.5,
+            size: big ? 11.5 : 10,
             weight: FontWeight.w800,
             color: fg,
-            letterSpacing: 0.3,
+            letterSpacing: 0.5,
           ),
         ),
       ),
