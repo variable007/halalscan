@@ -36,3 +36,6 @@ node_modules/
 package-lock.json
 dist/
 google-services.json
+
+# Flutter golden-test diff artifacts (regenerated on every failing run)
+test/failures/
