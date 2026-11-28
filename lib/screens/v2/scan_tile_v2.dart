@@ -105,7 +105,7 @@ class ScanTileV2 extends StatelessWidget {
     final now = AppClock.now();
     final hh = d.hour.toString().padLeft(2, '0');
     final mm = d.minute.toString().padLeft(2, '0');
-    final stamp = '$hh.$mm';
+    final stamp = '$hh:$mm';
     final today = DateTime(now.year, now.month, now.day);
     final day = DateTime(d.year, d.month, d.day);
     if (day == today) return stamp;

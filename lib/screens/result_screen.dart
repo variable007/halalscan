@@ -108,12 +108,45 @@ class _ResultScreenState extends State<ResultScreen> {
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(Tok.pad, 4, Tok.pad, 20),
                 children: [
+                  // ---- failed read: no verdict, tell the user why ----
+                  if (r.outcome != ScanOutcome.ok) ...[
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        color: Tok.warnSoft,
+                        borderRadius: BorderRadius.circular(Tok.radiusSm),
+                        border: Border.all(
+                            color: Tok.warn.withValues(alpha: 0.4)),
+                      ),
+                      child: Column(
+                        children: [
+                          const Icon(Icons.center_focus_strong_rounded,
+                              size: 34, color: Tok.warnInk),
+                          const SizedBox(height: 10),
+                          Text(
+                            r.outcome == ScanOutcome.noIngredientList
+                                ? t('result.noList')
+                                : t('result.unreadable'),
+                            textAlign: TextAlign.center,
+                            style: tx(
+                                size: 13,
+                                weight: FontWeight.w700,
+                                color: Tok.warnInk,
+                                height: 1.5),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                  ],
+
                   // ---- product card ----
                   ScanTile(result: r, hideChevron: true),
                   const SizedBox(height: 12),
 
                   // ---- nutrition panel detected → redirect user ----
-                  if (r.nutritionLikely) ...[
+                  if (r.nutritionLikely && r.outcome == ScanOutcome.ok) ...[
                     Container(
                       padding: const EdgeInsets.all(13),
                       decoration: BoxDecoration(
@@ -145,41 +178,54 @@ class _ResultScreenState extends State<ResultScreen> {
                     const SizedBox(height: 12),
                   ],
 
-                  // ---- verdict bar ----
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 16, vertical: 14),
-                    decoration: BoxDecoration(
-                      color: verdictColor,
-                      borderRadius: BorderRadius.circular(Tok.radiusSm),
-                    ),
-                    child: Row(
-                      children: [
-                        Icon(verdictIcon, size: 26, color: verdictInk),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(r.statusLabel(),
+                  // ---- verdict bar (only when a verdict is meaningful) ----
+                  if (r.outcome == ScanOutcome.ok)
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 16, vertical: 14),
+                      decoration: BoxDecoration(
+                        color: verdictColor,
+                        borderRadius: BorderRadius.circular(Tok.radiusSm),
+                      ),
+                      child: Row(
+                        children: [
+                          Icon(verdictIcon, size: 26, color: verdictInk),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(r.statusLabel(),
+                                    style: tx(
+                                        size: 15,
+                                        weight: FontWeight.w800,
+                                        color: verdictInk,
+                                        letterSpacing: 0.8)),
+                                const SizedBox(height: 2),
+                                Text(
+                                  _verdictDesc(r, flagged.length),
                                   style: tx(
-                                      size: 15,
-                                      weight: FontWeight.w800,
-                                      color: verdictInk,
-                                      letterSpacing: 0.8)),
-                              const SizedBox(height: 2),
-                              Text(
-                                _verdictDesc(r, flagged.length),
-                                style: tx(
-                                    size: 11.5,
-                                    color: verdictInk.withValues(alpha: 0.85)),
-                              ),
-                            ],
+                                      size: 11.5,
+                                      color:
+                                          verdictInk.withValues(alpha: 0.85)),
+                                ),
+                              ],
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
-                  ),
+                  if (r.outcome != ScanOutcome.ok) ...[
+                    const SizedBox(height: 24),
+                    Center(
+                      child: OutlinedButton.icon(
+                        onPressed: () => Navigator.of(context).maybePop(),
+                        icon: const Icon(Icons.photo_camera_outlined,
+                            size: 18),
+                        label: const Text('Scan Again'),
+                      ),
+                    ),
+                  ],
                   const SizedBox(height: 16),
 
                   // ---- bahan yang ditandai ----

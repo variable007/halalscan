@@ -73,11 +73,13 @@ class AiScanService {
   /// Triase dari teks mentah (hasil OCR atau ketik manual).
   ScanResult scanFromText(String rawText) {
     final cleaned = _cleanText(rawText);
-    final ingredients = _splitIngredients(cleaned);
+    final range = _compositionRange(cleaned);
+    final scope = range ?? cleaned;
+    final ingredients = _splitIngredients(scope);
 
     // OCR mangles E-numbers; recover them from the raw text and add the
     // recovered codes as their own tokens so the DB lookup sees them.
-    final eCodes = _extractENumbers(rawText);
+    final eCodes = _extractENumbers(scope);
     final merged = <String>[...ingredients];
     final seenE = <String>{};
     for (final code in eCodes) {
@@ -86,14 +88,39 @@ class AiScanService {
       }
     }
 
+    // Guard: a capture without a readable ingredient list must NOT produce
+    // a verdict. Answering SAFE for a failed read hides real haram
+    // ingredients (a photo that caught only the nutrition panel).
+    final outcome = _assessOutcome(rawText, scope, merged);
+    if (outcome != ScanOutcome.ok) {
+      return ScanResult(
+        timestamp: DateTime.now(),
+        productName: _guessProductName(rawText),
+        status: ScanStatus.aman,
+        confidence: 0.0,
+        issues: const [],
+        isOnDevicePath: true,
+        cloudDone: false,
+        perluCloud: false,
+        rawText: cleaned,
+        ingredients: const [],
+        outcome: outcome,
+      );
+    }
+
     var worst = 0; // 0 aman, 1 cek lanjut, 2 berisiko
     final issues = <IngredientIssue>[];
     var known = 0;
+    final seenFlag = <String>{};
 
     for (final ing in merged) {
       final hit = _matchAdditive(ing);
       if (hit == null) continue;
       known++;
+      // Dedupe: a bare "E120" and "Pewarna Karmin (E120)" are the same
+      // additive and must produce ONE flag, not two cards.
+      final key = _flagKey(ing, hit);
+      if (!seenFlag.add(key)) continue;
       if (hit.kategori == 'berisiko') {
         worst = 2;
         issues.add(IngredientIssue(
@@ -138,6 +165,7 @@ class AiScanService {
       perluCloud: perluCloud,
       rawText: cleaned,
       ingredients: merged,
+      outcome: ScanOutcome.ok,
       nutritionLikely: _isNutritionPanel(cleaned),
     );
   }
@@ -261,6 +289,65 @@ class AiScanService {
       _nutritionRe.hasMatch(s) || RegExp(r'^[\d\s.,%]+(g|mg|kkal|kcal|%)?$',
           caseSensitive: false).hasMatch(s);
 
+  /// Finds COMPONENT/INGREDIENTS header and the end of the list (allergen
+  /// line, storage line, nutrition anchor, footer). Returns only the range
+  /// that is allowed to produce flags and counts, or null when there is no
+  /// header at all.
+  static final RegExp _anchorRe = RegExp(
+    r'(komposisi|ingredients?|bahan[- ]limit|daftar bahan|'
+    r'composition|contains|net wt|berat bersih)',
+    caseSensitive: false,
+  );
+
+  static final RegExp _endRe = RegExp(
+    r'(mengandung alergen|contain allergen|may contain|mengandung|'
+    r'simpan di tempat|store in|nutrition|informasi nilai|'
+    r'takaran saji|serving size|produsen|diproduksi oleh|'
+    r'distributor|importir|halal mui|badan pom|bpom|'
+    r'cooking instruction|cara penyajian|cara penyimpanan|'
+    r'best before|kedaluwarsa|exp(iry)? date|abn|barcode)',
+    caseSensitive: false,
+  );
+
+  String? _compositionRange(String text) {
+    final lower = text.toLowerCase();
+    final m = _anchorRe.firstMatch(lower);
+    if (m == null) return null;
+    final end = _endIndex(lower, m.start);
+    final slice = text.substring(m.start, end).trim();
+    return slice.length > 20 ? slice : null;
+  }
+
+  /// Index just past the composition list, searching from [from].
+  int _endIndex(String lower, int from) {
+    final tail = lower.substring(from);
+    final e = _endRe.firstMatch(tail);
+    if (e == null || e.start == 0) return lower.length;
+    return from + e.start;
+  }
+
+  /// Decides whether the capture contains a readable ingredient list at all.
+  /// [scope] is the composition range (or the whole cleaned text when there
+  /// is no header); [tokens] the parsed ingredient list. The ratio uses
+  /// [rawText]: a panel-only capture is stripped to empty by the nutrition
+  /// cut, so the cleaned string can no longer tell us anything.
+  ScanOutcome _assessOutcome(
+      String rawText, String scope, List<String> tokens) {
+    final source = rawText.trim();
+    final lettersOnly = source.replaceAll(RegExp(r'[^A-Za-z ]'), '').length;
+    final ratio = source.isEmpty ? 0.0 : lettersOnly / source.length;
+    final hasAnchor = _anchorRe.hasMatch(source);
+    // Panel-only captures are the common field failure: report "no ingredient
+    // list" (actionable: point at the ingredients panel) rather than
+    // "unreadable", even though a panel is digit-heavy.
+    if (!hasAnchor && _nutritionRe.hasMatch(source) && tokens.length < 5) {
+      return ScanOutcome.noIngredientList;
+    }
+    if (ratio < 0.35 && tokens.length < 3) return ScanOutcome.unreadable;
+    if (!hasAnchor && tokens.length < 3) return ScanOutcome.noIngredientList;
+    return ScanOutcome.ok;
+  }
+
   String _cleanText(String raw) {
     var t = raw.replaceAll('\r', '');
     t = t.replaceAll(RegExp(r'[^\S\n]+'), ' ');
@@ -333,7 +420,11 @@ class AiScanService {
   }
 
   List<String> _splitIngredients(String text) {
-    final normalized = text
+    // Join hyphenated line breaks first: "Pengemulsi Mono-\ndan Digliserida"
+    // must become one ingredient, not a ghost "Pengemulsi Mono-" token.
+    final joined =
+        text.replaceAll(RegExp(r'(\w)-\s*\n\s*(\w)'), '\$1-\$2');
+    final normalized = joined
         .replaceAll('\n', ',')
         .replaceAll(';', ',')
         .replaceAll(RegExp(r'\b(dan|and)\b', caseSensitive: false), ',');
@@ -342,6 +433,9 @@ class AiScanService {
         .map((s) => s.trim())
         .map((s) => s.replaceAll(RegExp(r'^[\-\*\d\.\)\s]+'), '').trim())
         .where((s) => s.isNotEmpty)
+        // A token that still ends with "-" is a split fragment, never an
+        // ingredient of its own.
+        .where((s) => !s.endsWith('-'))
         .where((s) => !_isJunkToken(s))
         .where((s) => !_isNutritionToken(s))
         .toList();
@@ -411,6 +505,14 @@ class AiScanService {
     return null;
   }
 
+  /// Identity of a flag for dedupe purposes: the additive code when the DB
+  /// entry has one, otherwise the normalised DB name. A bare "E120" and
+  /// "Pewarna Karmin (E120)" collapse to the same key.
+  String _flagKey(String ingredient, Additive hit) {
+    if (hit.kode != '-') return hit.kode.toUpperCase();
+    return hit.namaEn.toLowerCase();
+  }
+
   /// Word-boundary match. A plain `contains` made "Breadcrumb" match "Rum"
   /// (a risky alcohol additive) — "crumb" contains "rum". Multi-word terms
   /// ("mono and diglycerides") need a looser boundary, and short codes must
@@ -436,8 +538,16 @@ class AiScanService {
   static final RegExp _badTitleRe = RegExp(
       r'contain|mengandung|alergen|allergen|may contain|dapat mengandung|'
       r'etc\.|nothing suspicious|ingredients|komposisi|composition|'
+      r'nutrition|informasi nilai|scanned|analysis result|'
       r'^\W',
       caseSensitive: false);
+
+  /// Brand-only lines are not product names: every controlled render sample
+  /// came out titled with the brand ("TdsignCo").
+  static final RegExp _brandOnlyRe = RegExp(
+    r'^([A-Za-z][A-Za-z0-9]{2,12}(co|corp|ltd|inc|group|gmbh|pty|foods?|snacks?)\.?)$',
+    caseSensitive: false,
+  );
 
   /// A clean product name: starts with a letter, letters/digits/spaces only,
   /// at least three letters, no OCR punctuation debris.
@@ -450,6 +560,7 @@ class AiScanService {
       if (t.contains(',')) continue;
       if (!_cleanTitleRe.hasMatch(t)) continue;
       if (_badTitleRe.hasMatch(t)) continue;
+      if (_brandOnlyRe.hasMatch(t)) continue;
       if (_chromeRe.hasMatch(t)) continue;
       if (t.replaceAll(RegExp(r'[^a-zA-Z]'), '').length < 3) continue;
       // Reject all-lowercase OCR debris ("y and milk", "seeingredin").

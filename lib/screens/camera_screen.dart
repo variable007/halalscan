@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../models/scan_result.dart';
 import '../services/history_store.dart';
 import '../services/l10n.dart';
 import '../theme/tok.dart';
@@ -231,7 +232,11 @@ class _CameraScreenState extends State<CameraScreen> {
       ),
     );
     if (result == null || !context.mounted) return;
-    await HistoryStore.instance.add(result);
+    // A capture without a readable ingredient list has no verdict to store;
+    // saving it as SAFE would poison History.
+    if (result.outcome == ScanOutcome.ok) {
+      await HistoryStore.instance.add(result);
+    }
     if (!context.mounted) return;
     Navigator.of(context).pushReplacement(
       MaterialPageRoute(builder: (_) => ResultScreen(result: result)),

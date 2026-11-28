@@ -77,7 +77,9 @@ class _HomeScreenV2State extends State<HomeScreenV2> {
       ),
     );
     if (result == null || !mounted) return;
-    await HistoryStore.instance.add(result);
+    if (result.outcome == ScanOutcome.ok) {
+      await HistoryStore.instance.add(result);
+    }
     if (!mounted) return;
     Navigator.of(context).pushReplacement(
       MaterialPageRoute(builder: (_) => ResultScreen(result: result)),

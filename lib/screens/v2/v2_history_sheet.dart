@@ -252,7 +252,7 @@ class V2HistorySheet extends StatelessWidget {
                       '${_dayLabel(result.timestamp)}, ${_time(result.timestamp)}'),
                   _metaRow('Checked via',
                       result.cloudDone ? 'Deep-check · cloud' : 'On-device · local DB'),
-                  _metaRow('Confidence',
+                  _metaRow('Text recognition quality',
                       '${(result.confidence * 100).round()}%'),
                   _metaRow('Stored', 'On this device only'),
                 ],
@@ -336,7 +336,7 @@ class V2HistorySheet extends StatelessWidget {
       );
 
   static String _time(DateTime t) =>
-      '${t.hour.toString().padLeft(2, '0')}.${t.minute.toString().padLeft(2, '0')}';
+      '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
 
   static String _dayLabel(DateTime t) {
     final now = AppClock.now();

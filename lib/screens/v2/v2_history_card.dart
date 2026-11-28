@@ -147,7 +147,7 @@ class V2HistoryCard extends StatelessWidget {
       };
 
   static String _time(DateTime t) =>
-      '${t.hour.toString().padLeft(2, '0')}.${t.minute.toString().padLeft(2, '0')}';
+      '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
 
   static String _method(ScanResult r) =>
       r.cloudDone ? 'Deep-check · cloud' : 'On-device · local DB';

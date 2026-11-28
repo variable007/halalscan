@@ -4,6 +4,23 @@ import '../services/l10n.dart';
 
 enum ScanStatus { aman, cekLanjut, berisiko }
 
+/// Whether the capture actually contained a readable ingredient list.
+///
+/// A pipeline that answers SAFE for every failed read hides real haram
+/// ingredients: a photo that only caught the nutrition panel (and missed the
+/// paragraph containing cooking wine) used to render a confident SAFE.
+enum ScanOutcome {
+  /// Ingredient list found and parsed; a verdict is meaningful.
+  ok,
+
+  /// Text read fine but no KOMPOSISI / INGREDIENT anchor and no usable
+  /// ingredient tokens — likely only the nutrition panel.
+  noIngredientList,
+
+  /// Almost nothing readable (wrong script, blur, one line of branding).
+  unreadable,
+}
+
 class ScanResult {
   final DateTime timestamp;
   final String? productName;
@@ -24,6 +41,7 @@ class ScanResult {
   /// source for "N ingredients checked" — never a re-split of [rawText],
   /// which still contains panel text and OCR debris.
   final List<String> ingredients;
+  final ScanOutcome outcome;
 
   ScanResult({
     required this.timestamp,
@@ -40,6 +58,7 @@ class ScanResult {
     this.country,
     this.nutritionLikely = false,
     this.ingredients = const [],
+    this.outcome = ScanOutcome.ok,
   });
 
   /// Copy with cloud/deep-check fields replaced — used when the cloud answer
@@ -65,6 +84,7 @@ class ScanResult {
         country: country,
         nutritionLikely: nutritionLikely,
         ingredients: ingredients,
+        outcome: outcome,
       );
 
   String statusLabel() {

@@ -110,6 +110,8 @@ const Map<String, String> _strings = {
   'proc.title': 'Analyzing…',
   'proc.airplane': '✈ Offline',
   'proc.online': '⚡ On-device',
+  'result.noList': 'No ingredient list found — point the camera at the Ingredients / Komposisi panel on the packaging.',
+  'result.unreadable': "Couldn't read this label — try a closer, well-lit photo of the Ingredients panel.",
   'proc.step1': 'Reading ingredient list',
   'proc.step1Sub': '{n} ingredients read from the photo, on-device',
   'proc.step2': 'On-device triage',
@@ -126,7 +128,7 @@ const Map<String, String> _strings = {
   'proc.error': 'Could not process image: {e}',
   // result
   'result.title': 'Analysis Result',
-  'result.flagged': 'Flagged ingredients',
+  'result.flagged': 'Ingredients needing a source check',
   'result.checked': 'Ingredients checked',
   'result.safeOthers': '{n} other ingredients detected safe',
   'result.cloudPending':
