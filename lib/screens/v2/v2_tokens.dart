@@ -24,6 +24,19 @@ class V2 {
   static const emptyIconBg = Color(0xFFE7F4EC);
   static const navIdle = Color(0xFF93A89A);
   static const greenBright = Color(0xFF17C37F);
+
+  // history summary bar segments
+  static const segSafe = Color(0xFF22A06F);
+  static const segCheck = Color(0xFFE3AA2E);
+  static const segRisky = Color(0xFFE05A5A);
+
+  // verdict tints (tile background / ink) — mockup history cards
+  static const safeInk = Color(0xFF0A7A52);
+  static const safeBg = Color(0xFFE2F4EA);
+  static const checkInk = Color(0xFF96690A);
+  static const checkBg = Color(0xFFFDF2D3);
+  static const riskyInk = Color(0xFFC93A3A);
+  static const riskyBg = Color(0xFFFDECEC);
   static const chevSoft = Color(0xFFB9C9BE);
 
   static const radius = 20.0;

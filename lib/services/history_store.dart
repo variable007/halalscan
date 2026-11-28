@@ -57,6 +57,15 @@ class HistoryStore {
     await _persist();
   }
 
+  /// Re-insert at a specific index (undo after delete).
+  Future<void> insertAt(ScanResult r, int index) async {
+    await _ensureLoaded();
+    if (_items.any((x) => x.timestamp == r.timestamp)) return;
+    final i = index.clamp(0, _items.length);
+    _items.insert(i, r);
+    await _persist();
+  }
+
   Future<void> remove(ScanResult r) async {
     await _ensureLoaded();
     _items.removeWhere((x) => x.timestamp == r.timestamp);

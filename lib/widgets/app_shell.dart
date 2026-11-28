@@ -25,10 +25,10 @@ class _AppShellState extends State<AppShell> {
       backgroundColor: Tok.bg,
       body: IndexedStack(
         index: _idx,
-        children: const [
-          HomeScreenV2(),
-          CameraScreen(),
-          HistoryScreen(),
+        children: [
+          const HomeScreenV2(),
+          const CameraScreen(),
+          HistoryScreen(onScan: () => setState(() => _idx = 1)),
         ],
       ),
       bottomNavigationBar: _tabBar(),
