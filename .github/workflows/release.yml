@@ -24,21 +24,49 @@ jobs:
           channel: stable
           cache: true
 
-      - name: Restore google-services.json
+      # Both are gitignored. Without the keystore the release build dies at
+      # :app:validateSigningRelease; without google-services.json Firebase
+      # init fails; without the App Check token every AI Logic call is
+      # rejected and the app reports "cloud unavailable".
+      - name: Restore signing + Firebase config
         env:
-          GS_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
-        run: echo "$GS_JSON" > android/app/google-services.json
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_BASE64 }}
+          GSERVICES_B64: ${{ secrets.GOOGLE_SERVICES_BASE64 }}
+        run: |
+          echo "$KEYSTORE_B64" | base64 -d > android/app/halalscan-release.jks
+          echo "$GSERVICES_B64" | base64 -d > android/app/google-services.json
+
+      - name: Pub get
+        run: flutter pub get
+
+      - name: Analyze
+        run: flutter analyze
+
+      - name: Test
+        run: flutter test
 
       - name: Build release APK (arm64 only, split per ABI)
         env:
           APP_CHECK_DEBUG_TOKEN: ${{ secrets.APP_CHECK_DEBUG_TOKEN }}
         run: |
-          flutter pub get
           flutter build apk --release --split-per-abi \
             --dart-define=APP_CHECK_DEBUG_TOKEN="$APP_CHECK_DEBUG_TOKEN"
 
+      - name: Verify artifact
+        run: |
+          APK=build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
+          ls -l "$APK"
+          # The token must be baked in, otherwise the shipped app cannot use
+          # Firebase AI Logic at all.
+          unzip -p "$APK" lib/arm64-v8a/libapp.so > /tmp/libapp.so
+          grep -aqF "$APP_CHECK_DEBUG_TOKEN" /tmp/libapp.so \
+            && echo "OK: App Check token embedded" \
+            || (echo "::error::App Check token missing from libapp.so"; exit 1)
+          unzip -l "$APK" | awk '/lib\//{print $4}' | cut -d/ -f2 | sort -u
+
       - uses: actions/upload-artifact@v4
         with:
-          name: HalalScan-release-apk
+          name: HalalScan-${{ github.run_number }}-arm64
           path: build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
           if-no-files-found: error
+          retention-days: 30
