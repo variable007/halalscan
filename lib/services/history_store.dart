@@ -72,6 +72,24 @@ class HistoryStore {
     await _persist();
   }
 
+  /// Rename a stored scan. The user's name wins over every later process
+  /// (heuristic, deep-check); an empty name returns to "Unnamed scan".
+  /// Returns the updated record, or null when the scan is not stored.
+  Future<ScanResult?> rename(DateTime timestamp, String name) async {
+    await _ensureLoaded();
+    final i = _items.indexWhere((x) => x.timestamp == timestamp);
+    if (i < 0) return null;
+    final clean = name.trim().replaceAll(RegExp(r'\s+'), ' ');
+    final updated = _items[i].copyWith(
+      resetName: clean.isEmpty,
+      productName: clean.isEmpty ? null : clean,
+      nameLocked: true,
+    );
+    _items[i] = updated;
+    await _persist();
+    return updated;
+  }
+
   Future<void> clear() async {
     await _ensureLoaded();
     _items.clear();
@@ -92,6 +110,7 @@ class HistoryStore {
         'perluCloud': r.perluCloud,
         'country': r.country,
         'ingredients': r.ingredients,
+        'nameLocked': r.nameLocked,
         'issues': r.issues
             .map((i) => {
                   'name': i.name,
@@ -115,6 +134,7 @@ class HistoryStore {
         rawText: j['rawText'] as String?,
         perluCloud: j['perluCloud'] as bool? ?? false,
         country: j['country'] as String?,
+        nameLocked: j['nameLocked'] as bool? ?? false,
         ingredients: (j['ingredients'] as List<dynamic>? ?? [])
             .map((e) => e as String)
             .toList(),

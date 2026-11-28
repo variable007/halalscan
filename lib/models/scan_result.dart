@@ -43,6 +43,10 @@ class ScanResult {
   final List<String> ingredients;
   final ScanOutcome outcome;
 
+  /// True once the user renamed this scan. A user-chosen name must never be
+  /// overwritten by a later heuristic or by the cloud deep-check.
+  final bool nameLocked;
+
   ScanResult({
     required this.timestamp,
     this.productName,
@@ -59,6 +63,7 @@ class ScanResult {
     this.nutritionLikely = false,
     this.ingredients = const [],
     this.outcome = ScanOutcome.ok,
+    this.nameLocked = false,
   });
 
   /// Copy with cloud/deep-check fields replaced — used when the cloud answer
@@ -68,10 +73,13 @@ class ScanResult {
     String? cloudExplanation,
     bool? cloudDone,
     String? cloudError,
+    bool? nameLocked,
+    /// Set to clear [productName] back to "unnamed" (copyWith's `??` cannot).
+    bool resetName = false,
   }) =>
       ScanResult(
         timestamp: timestamp,
-        productName: productName ?? this.productName,
+        productName: resetName ? null : (productName ?? this.productName),
         status: status,
         issues: issues,
         confidence: confidence,
@@ -85,7 +93,33 @@ class ScanResult {
         nutritionLikely: nutritionLikely,
         ingredients: ingredients,
         outcome: outcome,
+        nameLocked: nameLocked ?? this.nameLocked,
       );
+
+  /// Title shown on cards and in the result header.
+  ///
+  /// A capture of only the composition panel has no product name in frame, so
+  /// the truthful title is "Unnamed scan", optionally disambiguated with the
+  /// first flagged additive ("Unnamed scan · E471"). Raw OCR fragments must
+  /// never end up here.
+  String get displayTitle {
+    final n = (productName ?? '').trim();
+    if (n.isNotEmpty) return n;
+    final tag = _fallbackTag;
+    return tag == null ? t('result.noName') : '${t('result.noName')} · $tag';
+  }
+
+  String? get _fallbackTag {
+    for (final issue in issues) {
+      final name = issue.name.trim();
+      if (name.isEmpty) continue;
+      final e = RegExp(r'E\s?\d{3,4}[a-z]?', caseSensitive: false)
+          .firstMatch(name);
+      if (e != null) return e.group(0)!.replaceAll(' ', '').toUpperCase();
+      return name.length <= 18 ? name : '${name.substring(0, 17)}…';
+    }
+    return null;
+  }
 
   String statusLabel() {
     switch (status) {

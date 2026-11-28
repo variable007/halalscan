@@ -31,6 +31,66 @@ class _ResultScreenState extends State<ResultScreen> {
   /// explanation that may have arrived after the screen opened.
   ScanResult? _live;
 
+  /// User-chosen name for this scan (null = use the heuristic / fallback).
+  String? _name;
+
+  /// Rename the current scan. The user's name is authoritative: it is written
+  /// straight to History and never overwritten by the deep-check.
+  Future<void> _rename(ScanResult r) async {
+    final ctrl = TextEditingController(text: (_name ?? r.productName ?? '').trim());
+    final entered = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(t('result.renameTitle'),
+            style: tx(size: 16, weight: FontWeight.w800)),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            TextField(
+              controller: ctrl,
+              autofocus: true,
+              maxLength: 40,
+              textCapitalization: TextCapitalization.words,
+              decoration: InputDecoration(hintText: t('result.renameHint')),
+              onSubmitted: (v) => Navigator.of(ctx).pop(v),
+            ),
+            Text(t('result.renameEmpty'),
+                style: tx(size: 11, color: Tok.inkMute)),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: Text(t('result.renameCancel')),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(ctx).pop(ctrl.text),
+            child: Text(t('result.rename')),
+          ),
+        ],
+      ),
+    );
+    ctrl.dispose();
+    if (entered == null) return;
+    final clean = entered.trim().replaceAll(RegExp(r'\s+'), ' ');
+    setState(() => _name = clean.isEmpty ? null : clean);
+    _live = (_live ?? widget.result).copyWith(
+      resetName: clean.isEmpty,
+      productName: clean.isEmpty ? null : clean,
+      nameLocked: true,
+    );
+    // Update the stored record too (it is auto-saved on open).
+    await HistoryStore.instance.rename(widget.result.timestamp, clean);
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(t('result.renamedToast')),
+        duration: const Duration(seconds: 2),
+      ),
+    );
+  }
+
   @override
   void initState() {
     super.initState();
@@ -57,6 +117,10 @@ class _ResultScreenState extends State<ResultScreen> {
         : null;
     if (ownLive != null) _live = ownLive;
     final r = ownLive ?? widget.result;
+    // User rename overrides whatever the heuristic produced (and survives the
+    // cloud deep-check, which only touches explanation fields).
+    final shown =
+        _name == null ? r : r.copyWith(productName: _name, nameLocked: true);
 
     final (verdictColor, verdictIcon, verdictInk) = switch (r.status) {
       ScanStatus.aman => (Tok.safe, Icons.check_rounded, Colors.white),
@@ -143,7 +207,9 @@ class _ResultScreenState extends State<ResultScreen> {
                   ],
 
                   // ---- product card ----
-                  ScanTile(result: r, hideChevron: true),
+                  ScanTile(result: shown, hideChevron: true),
+                  const SizedBox(height: 8),
+                  _nameRow(r),
                   const SizedBox(height: 12),
 
                   // ---- nutrition panel detected → redirect user ----
@@ -478,6 +544,43 @@ class _ResultScreenState extends State<ResultScreen> {
     );
   }
 
+  /// Tap-to-rename row under the product card. The title always comes from
+  /// [ScanResult.displayTitle] so an unnamed composition scan reads
+  /// "Unnamed scan · E471" instead of an OCR fragment.
+  Widget _nameRow(ScanResult r) {
+    final title = _name ?? r.displayTitle;
+    return GestureDetector(
+      onTap: () => _rename(r),
+      behavior: HitTestBehavior.opaque,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+        decoration: BoxDecoration(
+          color: Tok.card,
+          borderRadius: BorderRadius.circular(Tok.radiusSm),
+          border: Border.all(color: Tok.line),
+        ),
+        child: Row(
+          children: [
+            const Icon(Icons.edit_outlined, size: 15, color: Tok.emSolid),
+            const SizedBox(width: 7),
+            Expanded(
+              child: Text(
+                title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: tx(size: 12.5, weight: FontWeight.w700, color: Tok.ink),
+              ),
+            ),
+            const SizedBox(width: 8),
+            Text(t('result.nameEditHint'),
+                style: tx(size: 10.5, weight: FontWeight.w600,
+                    color: Tok.inkMute)),
+          ],
+        ),
+      ),
+    );
+  }
+
   String _verdictDesc(ScanResult r, int flaggedCount) {
     switch (r.status) {
       case ScanStatus.aman:
@@ -598,7 +701,11 @@ class _ResultScreenState extends State<ResultScreen> {
   Future<void> _save() async {
     // Save the LIVE result so a cloud explanation that landed after this
     // screen opened is persisted too, not the frozen constructor argument.
-    await HistoryStore.instance.add(_live ?? widget.result);
+    final base = _live ?? widget.result;
+    final toSave = (_name == null || _name!.isEmpty)
+        ? base
+        : base.copyWith(productName: _name, nameLocked: true);
+    await HistoryStore.instance.add(toSave);
     if (!mounted) return;
     setState(() => _saved = true);
     ScaffoldMessenger.of(context).showSnackBar(

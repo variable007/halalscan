@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../models/scan_result.dart';
 import '../../services/clock.dart';
+import '../../services/l10n.dart';
 import '../../theme/ui.dart';
 import 'v2_history_card.dart';
 import 'v2_tokens.dart';
@@ -9,27 +10,90 @@ import 'v2_tokens.dart';
 /// Bottom sheet opened by tapping a history card. Answers "why this
 /// verdict": flagged ingredients with notes, the full OCR text, and scan
 /// metadata including which AI path produced the result.
-class V2HistorySheet extends StatelessWidget {
+class V2HistorySheet extends StatefulWidget {
   const V2HistorySheet({
     super.key,
     required this.result,
     required this.onDelete,
+    required this.onRename,
   });
 
   final ScanResult result;
   final VoidCallback onDelete;
 
+  /// Called with the new (possibly empty) name. The caller persists it.
+  final ValueChanged<String> onRename;
+
   static Future<void> show(
     BuildContext context, {
     required ScanResult result,
     required VoidCallback onDelete,
+    required ValueChanged<String> onRename,
   }) =>
       showModalBottomSheet(
         context: context,
         isScrollControlled: true,
         backgroundColor: Colors.transparent,
-        builder: (_) => V2HistorySheet(result: result, onDelete: onDelete),
+        builder: (_) => V2HistorySheet(
+          result: result,
+          onDelete: onDelete,
+          onRename: onRename,
+        ),
       );
+
+  @override
+  State<V2HistorySheet> createState() => _V2HistorySheetState();
+}
+
+class _V2HistorySheetState extends State<V2HistorySheet> {
+  ScanResult get result => widget.result;
+
+  /// Locally applied rename so the sheet reflects it immediately.
+  String? _name;
+
+  Future<void> _rename() async {
+    final ctrl = TextEditingController(
+      text: (_name ?? result.productName ?? '').trim(),
+    );
+    final entered = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(t('result.renameTitle'),
+            style: tx(size: 16, weight: FontWeight.w800)),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            TextField(
+              controller: ctrl,
+              autofocus: true,
+              maxLength: 40,
+              textCapitalization: TextCapitalization.words,
+              decoration: InputDecoration(hintText: t('result.renameHint')),
+              onSubmitted: (v) => Navigator.of(ctx).pop(v),
+            ),
+            Text(t('result.renameEmpty'),
+                style: tx(size: 11, color: V2.inkFaint)),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: Text(t('result.renameCancel')),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(ctx).pop(ctrl.text),
+            child: Text(t('result.rename')),
+          ),
+        ],
+      ),
+    );
+    ctrl.dispose();
+    if (entered == null) return;
+    final clean = entered.trim().replaceAll(RegExp(r'\s+'), ' ');
+    setState(() => _name = clean.isEmpty ? null : clean);
+    widget.onRename(clean);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -85,9 +149,7 @@ class V2HistorySheet extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        (result.productName ?? '').trim().isEmpty
-                            ? 'Scanned label'
-                            : result.productName!,
+                        _name ?? result.displayTitle,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: tx(
@@ -267,7 +329,7 @@ class V2HistorySheet extends StatelessWidget {
                     child: OutlinedButton.icon(
                       onPressed: () {
                         Navigator.of(context).pop();
-                        onDelete();
+                        widget.onDelete();
                       },
                       icon: const Icon(Icons.delete_outline, size: 17),
                       label: const Text('Delete scan'),
@@ -285,21 +347,38 @@ class V2HistorySheet extends StatelessWidget {
                 Expanded(
                   child: SizedBox(
                     height: 46,
-                    child: ElevatedButton(
-                      onPressed: () => Navigator.of(context).pop(),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF264433),
-                        foregroundColor: Colors.white,
-                        elevation: 0,
+                    child: OutlinedButton.icon(
+                      onPressed: _rename,
+                      icon: const Icon(Icons.edit_outlined, size: 17),
+                      label: Text(t('result.rename')),
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: V2.greenSolid,
+                        side: const BorderSide(color: Color(0xFFBFE3CE)),
                         textStyle: tx(size: 14, weight: FontWeight.w700),
                         shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(13)),
                       ),
-                      child: const Text('Close'),
                     ),
                   ),
                 ),
               ],
+            ),
+            const SizedBox(height: 10),
+            SizedBox(
+              width: double.infinity,
+              height: 46,
+              child: ElevatedButton(
+                onPressed: () => Navigator.of(context).pop(),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFF264433),
+                  foregroundColor: Colors.white,
+                  elevation: 0,
+                  textStyle: tx(size: 14, weight: FontWeight.w700),
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(13)),
+                ),
+                child: const Text('Close'),
+              ),
             ),
           ],
         ),

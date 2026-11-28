@@ -68,7 +68,7 @@ class ScanTileV2 extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
-                    r.productName ?? t('result.noName'),
+                    r.displayTitle,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: tx(size: 14.5, weight: FontWeight.w700,

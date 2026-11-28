@@ -399,6 +399,10 @@ class _HistoryScreenState extends State<HistoryScreen> {
                     context,
                     result: r,
                     onDelete: () => _delete(r),
+                    onRename: (name) async {
+                      await HistoryStore.instance.rename(r.timestamp, name);
+                      if (mounted) setState(() {});
+                    },
                   ),
                 ),
               ),

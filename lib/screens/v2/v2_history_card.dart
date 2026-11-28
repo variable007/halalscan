@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../../models/scan_result.dart';
-import '../../services/l10n.dart';
 import '../../widgets/scan_category_icon.dart';
 import '../../theme/ui.dart';
 import 'v2_tokens.dart';
@@ -158,7 +157,7 @@ class V2HistoryCard extends StatelessWidget {
   static String _title(ScanResult r) {
     final n = (r.productName ?? '').trim();
     if (n.isNotEmpty && !_isOcrHeader(n)) return n;
-    return t('result.noName');
+    return r.displayTitle;
   }
 
   static bool _isOcrHeader(String s) {

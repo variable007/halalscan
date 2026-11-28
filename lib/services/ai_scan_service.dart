@@ -96,7 +96,7 @@ class AiScanService {
     if (outcome != ScanOutcome.ok) {
       return ScanResult(
         timestamp: DateTime.now(),
-        productName: _guessProductName(rawText),
+        productName: _guessProductName(cleaned),
         status: ScanStatus.aman,
         confidence: 0.0,
         issues: const [],
@@ -547,6 +547,86 @@ class AiScanService {
   /// at least three letters, no OCR punctuation debris.
   static final RegExp _cleanTitleRe = RegExp(r'^[A-Za-z][A-Za-z0-9 .&\-]{2,39}$');
 
+  // ---- "there is no product name in this frame" (N2) ----
+  //
+  // A composition-only capture is a first-class flow: the app itself tells
+  // the user to scan the ingredients panel, and that panel normally carries no
+  // product name. Falling back to the top OCR line then titles the scan with
+  // panel headers ("Serving size"), sentence fragments, or capitalised
+  // ingredient names. These three tests reject such candidates; the caller
+  // then renders "Unnamed scan" instead of an OCR fragment.
+
+  /// Header phrases that are never a product name.
+  static final RegExp _nonNameHeaderRe = RegExp(
+    r'\b(serving size|servings? per|sajian per|takaran saji|'
+    r'nutrition|informasi nilai gizi|nilai gizi|amount per|'
+    r'about\b|per serving|daily value|% ?dv|ingredients?|komposisi|'
+    r'composition|bahan baku|allergen|alergen)\b',
+    caseSensitive: false,
+  );
+
+  /// Chemical / additive vocabulary that marks a line as an ingredient, not a
+  /// product name (e.g. "TICALCUM PHOSPHATE").
+  static const List<String> _chemicalWords = [
+    'phosphate', 'phosphat', 'sodium', 'natrium', 'potassium', 'kalium',
+    'calcium', 'kalsium', 'magnesium', 'acid', 'asam', 'chloride', 'klorida',
+    'carbonate', 'karbonat', 'dioxide', 'dioksida', 'sulfate', 'sulphate',
+    'nitrate', 'nitrit', 'glutamate', 'glutamat', 'inosinate', 'inosinat',
+    'guanylate', 'guanylat', 'lecithin', 'lesitin', 'xanthan', 'cellulose',
+    'selulosa', 'starch', 'pati', 'maltodextrin', 'dextrose', 'fructose',
+    'glucose', 'sucrose', 'sucralose', 'aspartame', 'benzoate', 'propionate',
+    'sorbate', 'citric', 'lactic', 'ascorbic', 'tocopherol', 'carmine',
+    'karmin', 'gelatin', 'casein', 'whey', 'lactose', 'gluten', 'colorant',
+    'pewarna', 'pengemulsi', 'pemanis', 'pengawet', 'monosodium', 'disodium',
+    'tricalcium', 'silicon', 'talcum',
+  ];
+
+  /// Words that are only ever junk in a title slot.
+  static const List<String> _stopTitleWords = [
+    'other', 'others', 'serving', 'size', 'amount', 'total', 'about',
+    'nutrition', 'ingredients', 'ingredient', 'komposisi', 'composition',
+    'bahan', 'sajian', 'takaran', 'product', 'produk', 'label', 'scan',
+  ];
+
+  bool _isNonNameTitle(String t) {
+    final lower = t.toLowerCase();
+    if (_nonNameHeaderRe.hasMatch(t)) return true;
+    // E-numbers anywhere in the line mean it is an additive entry.
+    if (RegExp(r'\bE\s?\d{3,4}[a-z]?\b', caseSensitive: false).hasMatch(t)) {
+      return true;
+    }
+    for (final w in _chemicalWords) {
+      if (RegExp(r'\b' + RegExp.escape(w) + r'\b', caseSensitive: false)
+          .hasMatch(lower)) {
+        return true;
+      }
+    }
+    // Known additive in the local DB → ingredient line, not a product.
+    if (_matchAdditive(t) != null) return true;
+    // A line made only of junk words ("OTHER", "Serving size").
+    final words = lower
+        .split(RegExp(r'[^a-z]+'))
+        .where((w) => w.length >= 2)
+        .toList();
+    if (words.isNotEmpty && words.every(_stopTitleWords.contains)) return true;
+    return _looksLikeJunkCaps(t);
+  }
+
+  /// All-caps OCR debris ("AOIER OTHER") is not a product name. Genuine
+  /// all-caps brands stay: they read like a word (vowel balance, no 4-letter
+  /// consonant run, no 3-vowel run).
+  bool _looksLikeJunkCaps(String t) {
+    final letters = t.replaceAll(RegExp(r'[^A-Za-z]'), '');
+    if (letters.length < 4) return true;
+    if (letters != letters.toUpperCase()) return false;
+    final vowels = RegExp('[AEIOU]').allMatches(letters).length;
+    final ratio = vowels / letters.length;
+    if (ratio < 0.18 || ratio > 0.65) return true;
+    if (RegExp(r'[AEIOU]{3,}').hasMatch(letters)) return true;
+    if (RegExp(r'[B-DF-HJ-NP-TV-Z]{4,}').hasMatch(letters)) return true;
+    return false;
+  }
+
   String? _guessProductName(String raw) {
     for (final line in raw.split('\n')) {
       final t = line.trim();
@@ -559,6 +639,9 @@ class AiScanService {
       if (t.replaceAll(RegExp(r'[^a-zA-Z]'), '').length < 3) continue;
       // Reject all-lowercase OCR debris ("y and milk", "seeingredin").
       if (t[0] != t[0].toUpperCase() || t[0] == t[0].toLowerCase()) continue;
+      // A composition-only capture has no name in frame — say so instead of
+      // promoting a panel header or an ingredient line to the title.
+      if (_isNonNameTitle(t)) continue;
       return t;
     }
     return null;
