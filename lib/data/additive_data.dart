@@ -101,6 +101,8 @@ const List<Additive> kAdditives = [
   Additive('E967', 'Xilitol', 'Xylitol', 'aman', 'Sugar alcohol, plant-derived.'),
   Additive('E968', 'Eritritol', 'Erythritol', 'aman', 'Sugar alcohol from fermentation.'),
   Additive('E553b', 'Talk', 'Talc', 'aman', 'Anti-caking mineral.'),
+  Additive('E960', 'Glikosida steviol', 'Steviol glycosides', 'aman',
+      'Plant-derived intense sweetener from stevia leaf.'),
   Additive('E575', 'Glukono delta lakton', 'Glucono delta-lactone', 'aman', 'Fermentation acidulant.'),
 
   // ---------- SYUBHAT ----------

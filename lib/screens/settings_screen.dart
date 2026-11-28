@@ -217,7 +217,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                 width: 26, height: 26, fit: BoxFit.cover),
                           ),
                           const SizedBox(width: 8),
-                          Text('HalalScan v1.4.2',
+                          Text('HalalScan v1.4.3',
                             style: tx(
                                 size: 12.5,
                                 weight: FontWeight.w700,

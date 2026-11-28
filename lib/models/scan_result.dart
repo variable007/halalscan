@@ -19,6 +19,12 @@ class ScanResult {
   final String? cloudError;
   final String? country;
 
+  /// Cleaned ingredient tokens actually screened on-device (after nutrition
+  /// panel removal, junk filtering, E-number recovery). This is the ONLY
+  /// source for "N ingredients checked" — never a re-split of [rawText],
+  /// which still contains panel text and OCR debris.
+  final List<String> ingredients;
+
   ScanResult({
     required this.timestamp,
     this.productName,
@@ -33,6 +39,7 @@ class ScanResult {
     this.cloudError,
     this.country,
     this.nutritionLikely = false,
+    this.ingredients = const [],
   });
 
   /// Copy with cloud/deep-check fields replaced — used when the cloud answer
@@ -57,6 +64,7 @@ class ScanResult {
         cloudError: cloudError ?? this.cloudError,
         country: country,
         nutritionLikely: nutritionLikely,
+        ingredients: ingredients,
       );
 
   String statusLabel() {

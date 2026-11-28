@@ -91,6 +91,7 @@ class HistoryStore {
         'rawText': r.rawText,
         'perluCloud': r.perluCloud,
         'country': r.country,
+        'ingredients': r.ingredients,
         'issues': r.issues
             .map((i) => {
                   'name': i.name,
@@ -114,6 +115,9 @@ class HistoryStore {
         rawText: j['rawText'] as String?,
         perluCloud: j['perluCloud'] as bool? ?? false,
         country: j['country'] as String?,
+        ingredients: (j['ingredients'] as List<dynamic>? ?? [])
+            .map((e) => e as String)
+            .toList(),
         issues: (j['issues'] as List<dynamic>? ?? [])
             .map((e) => IngredientIssue(
                   name: (e as Map<String, dynamic>)['name'] as String? ?? '',

@@ -75,11 +75,22 @@ class AiScanService {
     final cleaned = _cleanText(rawText);
     final ingredients = _splitIngredients(cleaned);
 
+    // OCR mangles E-numbers; recover them from the raw text and add the
+    // recovered codes as their own tokens so the DB lookup sees them.
+    final eCodes = _extractENumbers(rawText);
+    final merged = <String>[...ingredients];
+    final seenE = <String>{};
+    for (final code in eCodes) {
+      if (seenE.add(code) && !merged.any((m) => m.toUpperCase() == code)) {
+        merged.add(code);
+      }
+    }
+
     var worst = 0; // 0 aman, 1 cek lanjut, 2 berisiko
     final issues = <IngredientIssue>[];
     var known = 0;
 
-    for (final ing in ingredients) {
+    for (final ing in merged) {
       final hit = _matchAdditive(ing);
       if (hit == null) continue;
       known++;
@@ -91,7 +102,7 @@ class AiScanService {
           issueStatus: ScanStatus.berisiko,
         ));
       } else if (hit.kategori == 'syubhat') {
-        if (worst < 2) worst = 1;
+        if (worst < 1) worst = 1;
         issues.add(IngredientIssue(
           name: ing,
           reason: hit.catatan,
@@ -110,9 +121,9 @@ class AiScanService {
             ? ScanStatus.cekLanjut
             : ScanStatus.aman;
 
-    final confidence = ingredients.isEmpty
+    final confidence = merged.isEmpty
         ? 0.30
-        : (0.45 + 0.5 * known / ingredients.length).clamp(0.30, 0.95);
+        : (0.45 + 0.5 * known / merged.length).clamp(0.30, 0.95);
 
     final perluCloud = status != ScanStatus.aman || confidence < 0.70;
 
@@ -126,6 +137,7 @@ class AiScanService {
       cloudDone: false,
       perluCloud: perluCloud,
       rawText: cleaned,
+      ingredients: merged,
       nutritionLikely: _isNutritionPanel(cleaned),
     );
   }
@@ -206,6 +218,19 @@ class AiScanService {
     caseSensitive: false,
   );
 
+  /// Nutrition-panel prose that survives the anchor cut because OCR
+  /// interleaves the panel with the ingredient list on real packs.
+  static final RegExp _panelProseRe = RegExp(
+    r'(tells? (you )?how|nutrient|serving of food|nutrition advice|'
+    r'contribute to a? ?diet|daily value|%\s?dv|'
+    r'energi dari lemak|energy from fat|jumlah per|amount per serving|'
+    r'sajian|serving|diet|lebih tinggi atau lebih rendah|'
+    r'berdasarkan kebutuhan|used for general|lebih tinggi atau lebih|'
+    r'mungkin lebih|energ!|'
+    r'gula/|sugar/|garam|salt|lemak/|fat/|serat pangan|dietary fiber)',
+    caseSensitive: false,
+  );
+
   /// True when the OCR text is dominated by a nutrition-facts panel rather
   /// than an ingredient list.
   bool _isNutritionPanel(String text) {
@@ -230,7 +255,72 @@ class AiScanService {
   String _cleanText(String raw) {
     var t = raw.replaceAll('\r', '');
     t = t.replaceAll(RegExp(r'[^\S\n]+'), ' ');
+    t = _stripUiChrome(t);
+    t = _stripNutritionPanel(t);
     return t.trim();
+  }
+
+  /// Phone/app chrome that OCR picks up around the label: status bar,
+  /// result-screen headers, verdict badges. The first OCR line of a scan
+  /// is very often the phone's status bar, and [guessProductName] used to
+  /// pick it as the product name.
+  static final RegExp _chromeRe = RegExp(
+    r'(^|\n)\s*'
+    r'(\d{1,2}[:.]\d{2}\s' // 14:39 or 14.39 + trailing icons garbage
+    r'|[<\[]?\s*Analysis Result'
+    r'|^(SAFE|RISKY|CHECK)$'
+    r'|No risky ingredients detected'
+    r'|\d+ ingredients? (need|found)'
+    r'|Ingredients checked'
+    r'|You.?re offline.*'
+    r'|Composition$'
+    r'|Look for the official halal mark.*'
+    r'|Y\s?i$)',
+    caseSensitive: false,
+    multiLine: true,
+  );
+
+  String _stripUiChrome(String t) =>
+      t.split('\n').where((l) => !_chromeRe.hasMatch(l)).join('\n');
+
+  /// Everything from the first nutrition-panel anchor down is panel, not
+  /// ingredients. Anchors cover both Indonesian and English labels.
+  static final RegExp _nutritionAnchorRe = RegExp(
+    r'(informasi nilai gizi|nutrition facts?|nutrition information|'
+    r'takaran saji|serving size|sajian per kemasan|servings? per (pack|container))',
+    caseSensitive: false,
+  );
+
+  static final RegExp _akgLineRe = RegExp(
+    r'(persen akg|kebutuhan energi|daily value|% dv)',
+    caseSensitive: false,
+  );
+
+  String _stripNutritionPanel(String t) {
+    final lines = t.split('\n');
+    final cut = lines.indexWhere(_nutritionAnchorRe.hasMatch);
+    final kept = cut >= 0 ? lines.sublist(0, cut) : lines;
+    return kept
+        .where((l) => !_akgLineRe.hasMatch(l))
+        .where((l) => !_panelProseRe.hasMatch(l))
+        .join('\n');
+  }
+
+  /// Junk ingredient tokens: pure numbers/percentages/units/punctuation,
+  /// fragments shorter than 3 letters (unless they are an E-number), and
+  /// tokens that carry no letters at all.
+  static final RegExp _junkTokenRe = RegExp(
+      r'^[\d\s.,%()\-+/]*$|^(g|mg|ml|kkal|kcal|gr|kg|oz|fl|oz)$',
+      caseSensitive: false);
+  static final RegExp _eNumberRe = RegExp(r'^E\s?\d{3,4}[a-z]?$', caseSensitive: false);
+
+  bool _isJunkToken(String s) {
+    if (s.length < 3) return true;
+    if (_junkTokenRe.hasMatch(s)) return true;
+    if (_eNumberRe.hasMatch(s)) return false; // E-numbers are always kept
+    if (_panelProseRe.hasMatch(s)) return true;
+    final letters = s.replaceAll(RegExp(r'[^a-zA-Z]'), '');
+    return letters.length < 3;
   }
 
   List<String> _splitIngredients(String text) {
@@ -238,13 +328,68 @@ class AiScanService {
         .replaceAll('\n', ',')
         .replaceAll(';', ',')
         .replaceAll(RegExp(r'\b(dan|and)\b', caseSensitive: false), ',');
-    return normalized
+    final tokens = normalized
         .split(',')
         .map((s) => s.trim())
         .map((s) => s.replaceAll(RegExp(r'^[\-\*\d\.\)\s]+'), '').trim())
-        .where((s) => s.length >= 2 && s.length <= 60)
+        .where((s) => s.isNotEmpty)
+        .where((s) => !_isJunkToken(s))
         .where((s) => !_isNutritionToken(s))
         .toList();
+    // De-dup, keep order.
+    final seen = <String>{};
+    return tokens.where(seen.add).toList();
+  }
+
+  /// OCR mangles E-numbers (`[E6ZI`, `IE960)`, `ESO9il`). Extract every
+  /// candidate, normalise only inside the candidate (Z->2, O->0, I->1),
+  /// and return the cleaned codes. These join the ingredient list so the
+  /// DB lookup actually sees E631 / E627 / E960.
+  /// OCR mangles E-numbers (`[E6ZI`, `IE960)`, `ESO9il`). Two sources, in
+  /// order of reliability:
+  ///  1. chemical NAMES next to a code (Disodium inosinate → E631 etc.),
+  ///     which survive OCR far better than the digits;
+  ///  2. tolerant digit extraction with in-candidate normalisation only.
+  static const Map<String, String> _nameToCode = {
+    'monosodium glutamate': 'E621',
+    'mononatrium glutamat': 'E621',
+    'disodium inosinate': 'E631',
+    'dinatrium inosinat': 'E631',
+    'disodium guanylate': 'E627',
+    'dinatrium guanilat': 'E627',
+    'guanilat': 'E627',
+    'inosinate': 'E631',
+    'steviol': 'E960',
+    'glikosida steviol': 'E960',
+    'ammonium carbonate': 'E503',
+    'amonium karbonat': 'E503',
+    'sodium benzoate': 'E211',
+    'natrium benzoat': 'E211',
+    'potassium sorbate': 'E202',
+    'kalium sorbat': 'E202',
+  };
+
+  List<String> _extractENumbers(String text) {
+    final codes = <String>[];
+    final seen = <String>{};
+    final lower = text.toLowerCase();
+
+    // 1. Chemical-name route.
+    _nameToCode.forEach((name, code) {
+      if (lower.contains(name) && seen.add(code)) codes.add(code);
+    });
+
+    // 2. Digit route. Candidate = optional confusable prefix + E + 2-4
+    //    digits with OCR confusables allowed inside.
+    final re = RegExp(r'([IZO1Ee]?\s?E\s?[Z0O1I6]?\s?\d{2,4}[a-z]?)');
+    for (final m in re.allMatches(text)) {
+      var cand = m.group(1)!.toUpperCase().replaceAll(RegExp(r'\s'), '');
+      if (cand.startsWith('I') || cand.startsWith('1')) cand = cand.substring(1);
+      cand = cand.replaceAll('Z', '2').replaceAll('O', '0').replaceAll('I', '1');
+      if (!RegExp(r'^E\d{3,4}$').hasMatch(cand)) continue;
+      if (seen.add(cand)) codes.add(cand);
+    }
+    return codes;
   }
 
   Additive? _matchAdditive(String ingredient) {
@@ -257,10 +402,32 @@ class AiScanService {
     return null;
   }
 
+  /// Lines that describe allergen warnings must never become the product
+  /// title: the old implementation picked the first short line without a
+  /// comma, which on real scans is either the phone status bar or an
+  /// allergen fragment like "and milk".
+  static final RegExp _badTitleRe = RegExp(
+      r'contain|mengandung|alergen|allergen|may contain|dapat mengandung|'
+      r'etc\.|nothing suspicious|ingredients|komposisi|composition|'
+      r'^\W',
+      caseSensitive: false);
+
+  /// A clean product name: starts with a letter, letters/digits/spaces only,
+  /// at least three letters, no OCR punctuation debris.
+  static final RegExp _cleanTitleRe = RegExp(r'^[A-Za-z][A-Za-z0-9 .&\-]{2,39}$');
+
   String? _guessProductName(String raw) {
     for (final line in raw.split('\n')) {
       final t = line.trim();
-      if (t.length >= 3 && t.length <= 40 && !t.contains(',')) return t;
+      if (t.length < 3 || t.length > 40) continue;
+      if (t.contains(',')) continue;
+      if (!_cleanTitleRe.hasMatch(t)) continue;
+      if (_badTitleRe.hasMatch(t)) continue;
+      if (_chromeRe.hasMatch(t)) continue;
+      if (t.replaceAll(RegExp(r'[^a-zA-Z]'), '').length < 3) continue;
+      // Reject all-lowercase OCR debris ("y and milk", "seeingredin").
+      if (t[0] != t[0].toUpperCase() || t[0] == t[0].toLowerCase()) continue;
+      return t;
     }
     return null;
   }

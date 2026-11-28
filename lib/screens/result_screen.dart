@@ -68,11 +68,13 @@ class _ResultScreenState extends State<ResultScreen> {
         .toList();
     final safeCount =
         r.issues.where((i) => i.issueStatus == ScanStatus.aman).length;
-    final rawCount = (r.rawText ?? '')
-        .split(RegExp(r'[,;\n]'))
-        .where((s) => s.trim().isNotEmpty)
-        .length;
-    final safeTotal = rawCount > 0 ? rawCount - flagged.length : safeCount;
+    // Use the CLEANED ingredient list. Re-splitting rawText brought the
+    // whole nutrition panel into the count ("133 other ingredients" for a
+    // snack with ~30 real ingredients).
+    final checked = r.ingredients;
+    final safeTotal = checked.isNotEmpty
+        ? (checked.length - flagged.length).clamp(0, checked.length)
+        : safeCount;
 
     return Scaffold(
       backgroundColor: Tok.bg,
@@ -572,16 +574,31 @@ class _ResultScreenState extends State<ResultScreen> {
     );
   }
 
+  /// "Ingredients checked" copy: up to five CLEAN ingredients, never a raw
+  /// OCR fragment. A joined raw fragment used to render as one giant fake
+  /// ingredient ("and milk, Contain Allergens, seeingredin etc.").
   String _amanSummary(ScanResult r) {
-    final raw = r.rawText ?? '';
-    final parts = raw
-        .split(RegExp(r'[,;\n]'))
-        .map((s) => s.trim())
-        .where((s) => s.isNotEmpty)
-        .take(3)
+    final clean = r.ingredients
+        .where((s) => s.trim().length >= 3)
+        .take(5)
         .toList();
-    if (parts.isEmpty) return t('result.amanSummary');
-    return t.f('result.amanSummaryList', {'list': parts.join(', ')});
+    if (clean.isEmpty) {
+      // Fall back to the clean raw text only if it exists; never the panel.
+      final parts = (r.rawText ?? '')
+          .split(RegExp(r'[,;\n]'))
+          .map((s) => s.trim())
+          .where((s) => s.length >= 3 && s.length <= 40)
+          .take(3)
+          .toList();
+      if (parts.isEmpty) return t('result.amanSummary');
+      return t.f('result.amanSummaryList', {'list': parts.join(', ')});
+    }
+    final head = clean.join(', ');
+    if (r.ingredients.length > clean.length) {
+      final more = r.ingredients.length - clean.length;
+      return '$head — +$more more checked, all safe.';
+    }
+    return t.f('result.amanSummaryList', {'list': head});
   }
 
   Widget _outlineBtn(String text, VoidCallback onTap) => GestureDetector(

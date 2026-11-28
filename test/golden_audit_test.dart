@@ -143,6 +143,19 @@ void main() {
       isOnDevicePath: true,
       rawText:
           'Tepung terigu, gula, sirup jagung, minyak nabati, kakao bubuk, susu bubuk, gelatin, garam, E471, lesitin kedelai, perisa',
+      ingredients: const [
+        'Tepung terigu',
+        'Gula',
+        'Sirup jagung',
+        'Minyak nabati',
+        'Kakao bubuk',
+        'Susu bubuk',
+        'Gelatin',
+        'Garam',
+        'E471',
+        'Lesitin kedelai',
+        'Perisa',
+      ],
       country: 'Korea Selatan',
     );
     await tester.pumpWidget(MaterialApp(
