@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../models/scan_result.dart';
 import '../../services/l10n.dart';
+import '../../widgets/scan_category_icon.dart';
 import '../../theme/ui.dart';
 import 'v2_tokens.dart';
 
@@ -52,7 +53,7 @@ class V2HistoryCard extends StatelessWidget {
                 borderRadius: BorderRadius.circular(14),
               ),
               alignment: Alignment.center,
-              child: Icon(_categoryIcon(result), size: 26, color: fg),
+              child: Icon(scanCategoryIcon(result), size: 26, color: fg),
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -180,19 +181,5 @@ class V2HistoryCard extends StatelessWidget {
   }
 
   /// Public so the detail sheet renders the same icon as the list card.
-  static IconData categoryIconOf(ScanResult r) => _categoryIcon(r);
-
-  static IconData _categoryIcon(ScanResult r) {
-    final n = (r.productName ?? '').toLowerCase();
-    if (n.contains('noodle') || n.contains('mi ')) return Icons.ramen_dining;
-    if (n.contains('milk') || n.contains('drink') || n.contains('teh')) {
-      return Icons.local_drink_outlined;
-    }
-    if (n.contains('chip') || n.contains('snack')) return Icons.lunch_dining;
-    if (n.contains('candy') || n.contains('permen')) return Icons.cake_outlined;
-    if (n.contains('biscuit') || n.contains('cookie')) {
-      return Icons.cookie_outlined;
-    }
-    return Icons.label_outline_rounded;
-  }
+  static IconData categoryIconOf(ScanResult r) => scanCategoryIcon(r);
 }

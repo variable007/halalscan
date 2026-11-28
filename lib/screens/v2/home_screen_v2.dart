@@ -8,7 +8,6 @@ import '../../services/l10n.dart';
 import '../../services/user_profile.dart';
 import '../../theme/ui.dart';
 import '../camera_screen.dart';
-import '../history_screen.dart';
 import '../processing_screen.dart';
 import '../result_screen.dart';
 import '../settings_screen.dart';
@@ -20,7 +19,12 @@ import 'v2_tokens.dart';
 /// Glass SCAN card inside the header, Recent scans with sample CTA,
 /// Ingredients-to-watch card, centered disclaimer.
 class HomeScreenV2 extends StatefulWidget {
-  const HomeScreenV2({super.key});
+  const HomeScreenV2({super.key, this.onSeeAll});
+
+  /// Switch the shell to the History tab. Pushing HistoryScreen as a new
+  /// route produced a different-looking screen (own Scaffold, no bottom bar),
+  /// so "See all" must change tabs instead.
+  final VoidCallback? onSeeAll;
 
   @override
   State<HomeScreenV2> createState() => _HomeScreenV2State();
@@ -81,9 +85,13 @@ class _HomeScreenV2State extends State<HomeScreenV2> {
       await HistoryStore.instance.add(result);
     }
     if (!mounted) return;
-    Navigator.of(context).pushReplacement(
+    // PUSH (not pushReplacement): replacing this route resolves the awaited
+    // future immediately, so Home never refreshed and the first scan stayed
+    // invisible until the app was restarted.
+    await Navigator.of(context).push(
       MaterialPageRoute(builder: (_) => ResultScreen(result: result)),
     );
+    if (mounted) await _refresh();
   }
 
   /// "Try a sample label" — runs the REAL pipeline (on-device triage +
@@ -419,9 +427,7 @@ class _HomeScreenV2State extends State<HomeScreenV2> {
           ),
         if (_recent.isNotEmpty)
           GestureDetector(
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute(builder: (_) => const HistoryScreen()),
-            ),
+            onTap: widget.onSeeAll,
             child: Container(
               width: double.infinity,
               padding: const EdgeInsets.symmetric(vertical: 13),

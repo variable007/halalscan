@@ -86,7 +86,10 @@ class ScanTileV2 extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 6),
-            Flexible(child: StatusPill(status: r.status)),
+            // Spacer pushes the pill to the trailing edge: with a short title
+            // a bare Flexible lets it drift toward the middle.
+            const Spacer(),
+            StatusPill(status: r.status),
             if (!hideChevron) ...[
               const SizedBox(width: 4),
               const Icon(Icons.chevron_right, size: 19, color: V2.chevSoft),

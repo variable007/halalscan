@@ -5,6 +5,7 @@ import '../services/clock.dart';
 import '../services/l10n.dart';
 import '../theme/tok.dart';
 import '../theme/ui.dart';
+import 'scan_category_icon.dart';
 
 /// Baris hasil pindai — dipakai Beranda & Riwayat.
 /// Referensi: kartu putih, thumb rounded, nama produk bold, subline
@@ -50,7 +51,7 @@ class ScanTile extends StatelessWidget {
                   borderRadius: BorderRadius.circular(12),
                 ),
                 alignment: Alignment.center,
-                child: Text(_emoji(r), style: const TextStyle(fontSize: 21)),
+                child: Icon(scanCategoryIcon(r), size: 22, color: _thumbFg(r)),
               ),
               const SizedBox(width: 11),
               Expanded(
@@ -131,20 +132,16 @@ class ScanTile extends StatelessWidget {
     }
   }
 
-  String _emoji(ScanResult r) {
-    final t = (r.productName ?? '').toLowerCase();
-    if (t.contains('mie') || t.contains('ramen') || t.contains('noodle')) {
-      return '🍜';
+  /// Icon tint, matching the Recent and History cards.
+  Color _thumbFg(ScanResult r) {
+    switch (r.status) {
+      case ScanStatus.aman:
+        return Tok.safe;
+      case ScanStatus.cekLanjut:
+        return Tok.warnInk;
+      case ScanStatus.berisiko:
+        return Tok.danger;
     }
-    if (t.contains('gummy') || t.contains('permen')) return '🍬';
-    if (t.contains('rumput laut') || t.contains('keripik')) return '🍘';
-    if (t.contains('wafer') || t.contains('cokelat')) return '🍫';
-    if (t.contains('pie') || t.contains('biskuit') || t.contains('cookie')) {
-      return '🍪';
-    }
-    if (t.contains('susu')) return '🥛';
-    if (t.contains('jus') || t.contains('minum')) return '🧃';
-    return '🍪';
   }
 }
 

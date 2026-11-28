@@ -163,44 +163,54 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   Widget _slide(_Slide s) => Padding(
         padding: const EdgeInsets.symmetric(horizontal: 32),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Container(
-              width: 150,
-              height: 150,
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(36),
-                border: Border.all(color: Tok.line),
-                boxShadow: Tok.shadowSoft,
-              ),
-              alignment: Alignment.center,
-              clipBehavior: Clip.antiAlias,
-              child: Padding(
-                padding: const EdgeInsets.all(14),
-                child: Image.asset(
-                  s.asset,
-                  width: 122,
-                  height: 122,
-                  fit: BoxFit.contain,
-                  filterQuality: FilterQuality.high,
+        // Landscape and short screens: the fixed-height illustration + copy
+        // exceed the viewport height and used to overflow by 109px. A scroll
+        // view keeps every element reachable instead of clipped.
+        child: SingleChildScrollView(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              minHeight: MediaQuery.of(context).size.height * 0.5,
+            ),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Container(
+                  width: 150,
+                  height: 150,
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(36),
+                    border: Border.all(color: Tok.line),
+                    boxShadow: Tok.shadowSoft,
+                  ),
+                  alignment: Alignment.center,
+                  clipBehavior: Clip.antiAlias,
+                  child: Padding(
+                    padding: const EdgeInsets.all(14),
+                    child: Image.asset(
+                      s.asset,
+                      width: 122,
+                      height: 122,
+                      fit: BoxFit.contain,
+                      filterQuality: FilterQuality.high,
+                    ),
+                  ),
                 ),
-              ),
+                const SizedBox(height: 40),
+                Text(
+                  s.title,
+                  textAlign: TextAlign.center,
+                  style: tx(size: 24, weight: FontWeight.w800, color: Tok.ink, height: 1.25),
+                ),
+                const SizedBox(height: 14),
+                Text(
+                  s.sub,
+                  textAlign: TextAlign.center,
+                  style: tx(size: 13, color: Tok.inkMute, height: 1.5),
+                ),
+              ],
             ),
-            const SizedBox(height: 40),
-            Text(
-              s.title,
-              textAlign: TextAlign.center,
-              style: tx(size: 24, weight: FontWeight.w800, color: Tok.ink, height: 1.25),
-            ),
-            const SizedBox(height: 14),
-            Text(
-              s.sub,
-              textAlign: TextAlign.center,
-              style: tx(size: 13, color: Tok.inkMute, height: 1.5),
-            ),
-          ],
+          ),
         ),
       );
 }

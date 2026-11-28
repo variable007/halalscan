@@ -1,3 +1,4 @@
+import 'dart:async' show Timer;
 import 'dart:io' show InternetAddress;
 
 import 'package:flutter/material.dart';
@@ -38,6 +39,8 @@ class _ProcessingScreenState extends State<ProcessingScreen> {
 
   ScanResult? _result;
   bool _cloudDone = false;
+  bool _autoAdvanced = false;
+  Timer? _advanceTimer;
   CloudPhase _cloudPhase = CloudPhase.idle;
 
   /// null = still checking, true = online, false = offline.
@@ -48,6 +51,12 @@ class _ProcessingScreenState extends State<ProcessingScreen> {
     super.initState();
     _checkNetwork();
     _runPipeline();
+  }
+
+  @override
+  void dispose() {
+    _advanceTimer?.cancel();
+    super.dispose();
   }
 
   /// Real connectivity probe — the header chip must never claim
@@ -131,8 +140,25 @@ class _ProcessingScreenState extends State<ProcessingScreen> {
         });
       }
     }
+    // All three stages are settled: hand off to the result automatically.
+    // Requiring a tap on "VIEW EARLY RESULT" after the work finished made the
+    // screen look stuck. The button stays as a manual shortcut.
+    _autoAdvance();
   }
 
+  /// Push the result once the pipeline settles, unless the user already left
+  /// or tapped through themselves.
+  void _autoAdvance() {
+    if (_autoAdvanced || !mounted) return;
+    _autoAdvanced = true;
+    _advanceTimer = Timer(const Duration(milliseconds: 700), () {
+      if (!mounted || _result == null) return;
+      if (!(ModalRoute.of(context)?.isCurrent ?? true)) return;
+      Navigator.of(context).pushReplacement(
+        MaterialPageRoute(builder: (_) => ResultScreen(result: _result!)),
+      );
+    });
+  }
   /// Step 3 title reflects the real cloud deep-check phase — it must not
   /// keep saying "waiting" once the answer has landed.
   String _cloudStepTitle() => switch (_cloudPhase) {

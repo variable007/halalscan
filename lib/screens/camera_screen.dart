@@ -25,12 +25,23 @@ class _CameraScreenState extends State<CameraScreen> {
     return Scaffold(
       backgroundColor: const Color(0xFF171A17),
       body: SafeArea(
-        child: Column(
-          children: [
-            _header(),
-            Expanded(child: _viewfinder()),
-            _shutterRow(),
-          ],
+        // Landscape / very short screens: the fixed header + shutter rows can
+        // exceed the height and the Expanded viewfinder goes negative, which
+        // overflowed the RenderFlex by 109px. Scrolling keeps it usable.
+        child: LayoutBuilder(
+          builder: (context, c) {
+            final body = Column(
+              children: [
+                _header(),
+                Expanded(child: _viewfinder()),
+                _shutterRow(),
+              ],
+            );
+            if (c.maxHeight < 420) {
+              return SingleChildScrollView(child: SizedBox(height: 420, child: body));
+            }
+            return body;
+          },
         ),
       ),
     );

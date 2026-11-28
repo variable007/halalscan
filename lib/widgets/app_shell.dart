@@ -26,7 +26,7 @@ class _AppShellState extends State<AppShell> {
       body: IndexedStack(
         index: _idx,
         children: [
-          const HomeScreenV2(),
+          HomeScreenV2(onSeeAll: () => setState(() => _idx = 2)),
           const CameraScreen(),
           HistoryScreen(onScan: () => setState(() => _idx = 1)),
         ],
