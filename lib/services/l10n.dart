@@ -116,7 +116,7 @@ const Map<String, String> _strings = {
   'proc.step2Sub': 'matched against 200+ local additive entries',
   'proc.step3': 'Cloud deep-check — waiting',
   'proc.step3Done': 'Cloud deep-check — done',
-  'proc.step3Failed': 'Cloud deep-check — offline',
+  'proc.step3Failed': 'Cloud deep-check — unavailable',
   'proc.step3Sub':
       '{n} ambiguous ingredient (E471). You can open the early result now; '
       'deep-check resumes automatically when the network returns',
