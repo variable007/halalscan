@@ -31,6 +31,14 @@ class _ResultScreenState extends State<ResultScreen> {
   ScanResult? _live;
 
   @override
+  void initState() {
+    super.initState();
+    // Auto-save: every result the user opens lands in history, so nothing is
+    // lost when they forget the (previously manual) Save button.
+    _save();
+  }
+
+  @override
   Widget build(BuildContext context) {
     // Listen to the live cloud deep-check state so an answer that lands
     // after this screen opened still updates the explanation card (instead
@@ -370,10 +378,15 @@ class _ResultScreenState extends State<ResultScreen> {
                   const SizedBox(height: 16),
 
                   // ---- tombol ----
+                  // The scan is saved automatically when the result opens,
+                  // so there is no "Save" step to forget. The button now
+                  // removes it again (undo).
                   primaryBtn(
-                    _saved ? t('result.saved') : t('result.save'),
-                    _saved ? null : _save,
-                    icon: _saved ? null : Icons.bookmark_add_outlined,
+                    _saved ? t('result.removeFromHistory') : t('result.save'),
+                    _saved ? _remove : _save,
+                    icon: _saved
+                        ? Icons.bookmark_remove_outlined
+                        : Icons.bookmark_add_outlined,
                   ),
                   const SizedBox(height: 10),
                   _outlineBtn(t('result.scanAgain'),
@@ -542,6 +555,18 @@ class _ResultScreenState extends State<ResultScreen> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(t('result.savedToast')),
+        duration: const Duration(seconds: 2),
+      ),
+    );
+  }
+
+  Future<void> _remove() async {
+    await HistoryStore.instance.remove(_live ?? widget.result);
+    if (!mounted) return;
+    setState(() => _saved = false);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(t('result.removedToast')),
         duration: const Duration(seconds: 2),
       ),
     );

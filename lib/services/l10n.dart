@@ -136,6 +136,8 @@ const Map<String, String> _strings = {
   'result.save': 'Save to History',
   'result.saved': 'Saved ✓',
   'result.savedToast': 'Saved to History',
+  'result.removeFromHistory': 'Remove from History',
+  'result.removedToast': 'Removed from History',
   'result.scanAgain': 'Scan Again',
   'result.tips':
       'Tip: look for the Halal BPJPH logo or official halal certificate on the pack.',
