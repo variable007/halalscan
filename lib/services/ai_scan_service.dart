@@ -220,14 +220,23 @@ class AiScanService {
 
   /// Nutrition-panel prose that survives the anchor cut because OCR
   /// interleaves the panel with the ingredient list on real packs.
-  static final RegExp _panelProseRe = RegExp(
+  /// Line-level markers only — bare words like "salt" or "sugar" are also
+  /// legitimate ingredients, so they must never drop a whole line.
+  static final RegExp _panelLineRe = RegExp(
     r'(tells? (you )?how|nutrient|serving of food|nutrition advice|'
     r'contribute to a? ?diet|daily value|%\s?dv|'
     r'energi dari lemak|energy from fat|jumlah per|amount per serving|'
-    r'sajian|serving|diet|lebih tinggi atau lebih rendah|'
-    r'berdasarkan kebutuhan|used for general|lebih tinggi atau lebih|'
-    r'mungkin lebih|energ!|'
-    r'gula/|sugar/|garam|salt|lemak/|fat/|serat pangan|dietary fiber)',
+    r'lebih tinggi atau lebih|mungkin lebih|energ!|'
+    r'berdasarkan kebutuhan|used for general)',
+    caseSensitive: false,
+  );
+
+  /// Token-level panel debris. The trailing slash marks a nutrition-table
+  /// row ("Gula/", "Salt/", "Lemak/") and cannot appear in an ingredient.
+  static final RegExp _panelTokenRe = RegExp(
+    r'(gula/|sugar/|garam/|salt/|lemak/|fat/|'
+    r'dietary fiber|diet|sajian|serving|'
+    r'^\d+\s?%\s?dv)',
     caseSensitive: false,
   );
 
@@ -302,7 +311,7 @@ class AiScanService {
     final kept = cut >= 0 ? lines.sublist(0, cut) : lines;
     return kept
         .where((l) => !_akgLineRe.hasMatch(l))
-        .where((l) => !_panelProseRe.hasMatch(l))
+        .where((l) => !_panelLineRe.hasMatch(l))
         .join('\n');
   }
 
@@ -318,7 +327,7 @@ class AiScanService {
     if (s.length < 3) return true;
     if (_junkTokenRe.hasMatch(s)) return true;
     if (_eNumberRe.hasMatch(s)) return false; // E-numbers are always kept
-    if (_panelProseRe.hasMatch(s)) return true;
+    if (_panelTokenRe.hasMatch(s)) return true;
     final letters = s.replaceAll(RegExp(r'[^a-zA-Z]'), '');
     return letters.length < 3;
   }
@@ -395,11 +404,29 @@ class AiScanService {
   Additive? _matchAdditive(String ingredient) {
     final lower = ingredient.toLowerCase();
     for (final a in kAdditives) {
-      if (a.kode != '-' && lower.contains(a.kode.toLowerCase())) return a;
-      if (lower.contains(a.namaId.toLowerCase())) return a;
-      if (lower.contains(a.namaEn.toLowerCase())) return a;
+      if (a.kode != '-' && _containsTerm(lower, a.kode.toLowerCase())) return a;
+      if (_containsTerm(lower, a.namaId.toLowerCase())) return a;
+      if (_containsTerm(lower, a.namaEn.toLowerCase())) return a;
     }
     return null;
+  }
+
+  /// Word-boundary match. A plain `contains` made "Breadcrumb" match "Rum"
+  /// (a risky alcohol additive) — "crumb" contains "rum". Multi-word terms
+  /// ("mono and diglycerides") need a looser boundary, and short codes must
+  /// still match inside a longer token ("E471" inside "(E471)").
+  bool _containsTerm(String haystack, String term) {
+    if (term.isEmpty) return false;
+    if (term.length <= 4) {
+      // Short names like "Rum", "Ham", "E471": require a word boundary.
+      final re = RegExp(
+        '(?<![a-z0-9])${RegExp.escape(term)}(?![a-z0-9])',
+      );
+      return re.hasMatch(haystack);
+    }
+    // Long names: substring is fine, but never across a token break that
+    // would join two different words (e.g. "salt" in "salt&vinegar").
+    return haystack.contains(term);
   }
 
   /// Lines that describe allergen warnings must never become the product

@@ -55,4 +55,22 @@ void main() {
     final eOnly = r.ingredients.where((s) => s.startsWith('E')).toList();
     expect(eOnly, isNotEmpty);
   });
+
+  test('short risky names must not match inside other words', () {
+    // Regression: "Breadcrumb" was flagged as "Alcoholic beverage" because
+    // "crumb" contains "rum".
+    final r = AiScanService.instance.scanFromText(
+      'Composition\nBreadcrumb, Wheat Flour, Salt, Sugar, Vegetable Oil',
+    );
+    final reasons = r.issues.map((i) => i.reason).join(' | ');
+    expect(reasons, isNot(contains('Alcoholic beverage')));
+    expect(r.issues.where((i) => i.name.toLowerCase() == 'breadcrumb'), isEmpty);
+  });
+
+  test('real short risky words still match', () {
+    final r = AiScanService.instance.scanFromText(
+      'Composition\nRum, Wheat Flour, Salt',
+    );
+    expect(r.issues.map((i) => i.name).join(',').toLowerCase(), contains('rum'));
+  });
 }
