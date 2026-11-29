@@ -17,7 +17,7 @@ Built for the **Firebase Hybrid AI Hackathon**.
    before anything else looks at the text.
 2. **Screen** — the ingredient list is split into tokens, OCR-mangled E-numbers
    are recovered (chemical name first, tolerant digit scan second), and every
-   token is matched against 145 local additive entries (safe / syubhat / risky).
+   token is matched against 106 local additive entries (71 aman / 35 syubhat).
 3. **Deep check** — only when the verdict is not clean, or confidence is low,
    the *ingredient text only* (never the photo) goes to Gemini via Firebase AI
    Logic for a plain-language explanation. Offline, the on-device verdict
@@ -89,7 +89,7 @@ lib/
 ├── screens/v2/               # v2 design system widgets (cards, sheet, tokens)
 ├── services/                 # scan service (OCR + triage + cloud), history
 │                             # store, hybrid bridge, clock, l10n, profile
-├── data/additive_data.dart   # 145-entry local additive database
+├── data/additive_data.dart   # 106-entry local additive database
 ├── theme/                    # design tokens + shared UI helpers
 └── widgets/                  # app shell, splash, scan tiles, icons
 

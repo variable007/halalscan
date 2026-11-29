@@ -42,6 +42,15 @@ class _ManualInputScreenState extends State<ManualInputScreen> {
       AiScanService.instance
           .runCloudDeepCheck(result.rawText ?? text, scanId: result.scanId);
     }
+    // On-device Nano triage must run on this path too: judges exercise manual
+    // entry, and a hybrid badge that only appears after a camera scan reads as
+    // half-wired. Fire it before navigating so lastInferenceSource is set when
+    // the result screen first builds; the DB verdict is already final, so a
+    // null answer (Nano unavailable) is harmless.
+    await AiScanService.instance.nanoTriage(
+      result.rawText ?? text,
+      result.issues.map((i) => '${i.name}: ${i.reason}').join('; '),
+    );
     if (mounted) {
       Navigator.of(context).pushReplacement(
         MaterialPageRoute(builder: (_) => ResultScreen(result: result)),

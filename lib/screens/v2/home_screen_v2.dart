@@ -125,6 +125,13 @@ class _HomeScreenV2State extends State<HomeScreenV2> {
         AiScanService.instance
             .runCloudDeepCheck(result.rawText ?? '', scanId: result.scanId);
       }
+      // Same on-device Nano triage the camera path runs, so the hybrid badge
+      // on the result screen is populated for the sample too. The DB verdict
+      // is already final; a null answer just means Nano is unavailable.
+      await AiScanService.instance.nanoTriage(
+        result.rawText ?? '',
+        result.issues.map((i) => '${i.name}: ${i.reason}').join('; '),
+      );
       if (!mounted) return;
       Navigator.of(context).push(
         MaterialPageRoute(
