@@ -136,5 +136,28 @@ void main() {
 
       expect(await HistoryStore.instance.load(), isEmpty);
     });
+
+    testWidgets('a pending deep-check for another scan claims nothing here',
+        (tester) async {
+      final mine = scan('INGREDIENTS: Sugar, Gelatin, E471, Salt');
+      final other = scan('INGREDIENTS: Sugar, Gelatin, E120, Salt');
+      expect(mine.perluCloud, isTrue);
+
+      final svc = AiScanService.instance;
+      svc.cloudScanId = other.scanId; // service is busy with a DIFFERENT scan
+      svc.cloudPhase = CloudPhase.waiting;
+      addTearDown(() {
+        svc.cloudPhase = CloudPhase.idle;
+        svc.cloudScanId = null;
+      });
+
+      await tester.pumpWidget(MaterialApp(home: ResultScreen(result: mine)));
+      await tester.pump();
+
+      // Neither a spinner nor an "offline" claim about a scan we know nothing
+      // about — the previous code showed the offline card by default.
+      expect(find.byType(CircularProgressIndicator), findsNothing);
+      expect(find.textContaining("You're offline"), findsNothing);
+    });
   });
 }

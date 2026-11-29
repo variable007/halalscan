@@ -31,8 +31,6 @@ const Map<String, String> _strings = {
   'home.headline': 'Scan the ingredient label,\nknow the halal risk in seconds.',
   'home.cta': 'SCAN',
   'home.ctaSub': 'Tap to scan the ingredient list',
-  'home.statScanned': 'Products scanned',
-  'home.statReview': 'Needs review',
   'home.recent': 'Recent scans',
   'home.viewAll': 'See all',
   'home.emptyTitle': 'No history yet',
@@ -52,12 +50,8 @@ const Map<String, String> _strings = {
   'home.emptySubV2': 'Your scan results will appear here.',
   // settings
   'settings.title': 'Settings',
-  'settings.langSection': 'Language',
-  'settings.langDesc': 'HalalScan runs in English.',
   'settings.nameSection': 'Display name',
   'settings.nameHint': 'e.g. Rina',
-  'settings.nameDesc':
-      'Shown in the Home greeting. Leave empty for a nameless greeting.',
   'settings.aiSection': 'AI path',
   'settings.onDevice': '🟢 On-device',
   'settings.onDeviceBadge': 'READY · OFFLINE',
@@ -77,25 +71,15 @@ const Map<String, String> _strings = {
       'Always check the official halal mark recognised in your country.',
   // history
   'history.title': 'History',
-  'history.searchHint': 'Search products...',
-  'history.filterAll': 'All',
   'history.filterSafe': 'Safe',
   'history.filterCheck': 'Check',
   'history.filterRisky': 'Risky',
-  'history.emptyTitle': 'No history yet',
-  'history.emptySub': 'Products you scan will appear here.',
   'history.deleted': 'History deleted',
-  'history.renamed': 'Scan renamed',
-  'history.today': 'TODAY',
-  'history.week': 'THIS WEEK',
-  'history.older': 'OLDER',
   'history.yesterday': 'Yesterday, {t}',
   // camera
   'camera.title': 'Scan Ingredients',
   'camera.onDevice': '⚡ On-device',
   'camera.frameHint': 'Place the ingredient list inside the frame',
-  'camera.flashOn': 'Flash on',
-  'camera.flashOff': 'Flash off',
   'camera.gallery': 'Gallery',
   'camera.manual': 'Type',
   'camera.error': 'Could not open camera: {e}',
@@ -104,8 +88,6 @@ const Map<String, String> _strings = {
   'manual.hint': 'Copy the ingredient list from the package',
   'manual.placeholder':
       'Example:\nWheat flour, sugar, vegetable oil, gelatin, soy lecithin (E322), artificial flavouring...',
-  'manual.analyze': 'Analyze',
-  'manual.analyzing': 'Analyzing...',
   'manual.empty': 'Type the ingredient list first.',
   // processing
   'proc.title': 'Analyzing…',
@@ -166,6 +148,4 @@ const Map<String, String> _strings = {
   'status.cekLanjut': 'CHECK',
   'status.berisiko': 'RISKY',
   // misc
-  'misc.yesterdayShort': 'Yesterday',
-  'misc.months': 'Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec',
 };

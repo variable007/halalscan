@@ -71,7 +71,7 @@ repository ships without credentials.
 
 ```bash
 flutter analyze     # 0 issues expected
-flutter test        # 44 unit, widget and golden tests
+flutter test        # 53 unit, widget and golden tests
 ```
 
 The golden images live in `test/goldens/` and are generated from a fixed clock

@@ -449,8 +449,7 @@ class _ResultScreenState extends State<ResultScreen> {
                     ),
                     const SizedBox(height: 12),
                   ]
-                  else if (r.cloudError != null && r.cloudError!.isNotEmpty ||
-                      _cloudSettledAsFailed(r)) ...[
+                  else if (_cloudSettledAsFailed(r)) ...[
                     Container(
                       padding: const EdgeInsets.all(13),
                       decoration: BoxDecoration(
@@ -578,10 +577,12 @@ class _ResultScreenState extends State<ResultScreen> {
 
   /// Failed deep-check for THIS scan: show the offline card instead of a
   /// spinner that never resolves (the old bug: cloud finished, UI kept
-  /// saying "deep-check in progress").
+  /// saying "deep-check in progress"). When the service is busy with a
+  /// different scan we know nothing about this one, so claim nothing.
   bool _cloudSettledAsFailed(ScanResult r) {
     if (!r.perluCloud || r.cloudDone) return false;
-    if (!_cloudBelongsTo(r)) return true;
+    if ((r.cloudError ?? '').isNotEmpty) return true;
+    if (!_cloudBelongsTo(r)) return false;
     return AiScanService.instance.cloudPhase == CloudPhase.failed;
   }
 

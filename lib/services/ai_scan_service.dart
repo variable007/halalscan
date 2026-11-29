@@ -6,6 +6,7 @@ import 'package:google_mlkit_text_recognition/google_mlkit_text_recognition.dart
 import '../data/additive_data.dart';
 import '../models/scan_result.dart';
 import 'deep_check_prompt.dart';
+import 'user_profile.dart';
 import 'hybrid_ai_service.dart';
 
 /// Cloud deep-check lifecycle for the current scan.
@@ -117,6 +118,7 @@ class AiScanService {
         rawText: cleaned,
         ingredients: const [],
         outcome: outcome,
+        country: UserProfile.instance.country,
       );
     }
 
@@ -180,6 +182,7 @@ class AiScanService {
       ingredients: merged,
       outcome: ScanOutcome.ok,
       nutritionLikely: _isNutritionPanel(cleaned),
+      country: UserProfile.instance.country,
     );
   }
 
