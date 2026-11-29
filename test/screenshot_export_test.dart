@@ -34,10 +34,18 @@ const _assets = <String>[
   'assets/images/logo_mark.png',
 ];
 
+/// These goldens are marketing output, not diff fixtures: they are written
+/// with `--update-goldens` on demand and the files are gitignored. CI must not
+/// run them — a missing golden fails the build, and the Arabic/emoji fallback
+/// faces are not installed there. Export locally with:
+///   flutter test test/screenshot_export_test.dart --update-goldens
+const _enabled = bool.fromEnvironment('EXPORT_SCREENSHOTS');
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   setUpAll(() async {
+    if (!_enabled) return;
     const weights = <String, String>{
       'PlusJakartaSans_regular': 'assets/fonts/PlusJakartaSans-Regular.ttf',
       'PlusJakartaSans_400': 'assets/fonts/PlusJakartaSans-Regular.ttf',
@@ -99,12 +107,12 @@ void main() {
     await expectLater(f, matchesGoldenFile('screenshots/$name.png'));
   }
 
-  testWidgets('shot: onboarding', (tester) async {
+  testWidgets('shot: onboarding', skip: !_enabled, (tester) async {
     await pumpApp(tester);
     await shoot(tester, find.byType(HalalScanApp), '01-onboarding');
   });
 
-  testWidgets('shot: home', (tester) async {
+  testWidgets('shot: home', skip: !_enabled, (tester) async {
     await pumpApp(tester);
     await tester.tap(find.text('Skip').last);
     // Home shows a skeleton until its first frame of data lands; pump well past
@@ -115,7 +123,7 @@ void main() {
     await shoot(tester, find.byType(HalalScanApp), '02-home');
   });
 
-  testWidgets('shot: history', (tester) async {
+  testWidgets('shot: history', skip: !_enabled, (tester) async {
     await pumpApp(tester);
     await tester.tap(find.text('Skip').last);
     for (var i = 0; i < 12; i++) {
@@ -159,7 +167,7 @@ void main() {
     await shoot(tester, find.byType(HistoryScreen), '03-history');
   });
 
-  testWidgets('shot: result', (tester) async {
+  testWidgets('shot: result', skip: !_enabled, (tester) async {
     await pumpApp(tester);
     final r = ScanResult(
       timestamp: fixedNow,
@@ -193,7 +201,7 @@ void main() {
     await shoot(tester, find.byType(ResultScreen), '04-result');
   });
 
-  testWidgets('shot: settings', (tester) async {
+  testWidgets('shot: settings', skip: !_enabled, (tester) async {
     await pumpApp(tester);
     await tester.pumpWidget(MaterialApp(home: const SettingsScreen()));
     for (var i = 0; i < 12; i++) {
