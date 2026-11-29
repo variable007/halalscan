@@ -26,8 +26,8 @@ const Map<String, String> _strings = {
   'nav.history': 'History',
   'nav.scanSemantic': 'Scan ingredients',
   // home
-  'home.greeting': 'Welcome, {name} 👋',
-  'home.greetingAnon': 'Welcome 👋',
+  'home.greeting': 'Welcome, {name}',
+  'home.greetingAnon': 'Welcome',
   'home.headline': 'Scan the ingredient label,\nknow the halal risk in seconds.',
   'home.cta': 'SCAN',
   'home.ctaSub': 'Tap to scan the ingredient list',
