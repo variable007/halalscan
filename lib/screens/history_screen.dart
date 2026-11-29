@@ -37,7 +37,14 @@ class _HistoryScreenState extends State<HistoryScreen> {
   @override
   void initState() {
     super.initState();
+    // The store is updated from other screens (scan pipeline, rename, undo);
+    // history is an IndexedStack tab and is never rebuilt automatically.
+    HistoryStore.instance.addListener(_onStoreChanged);
     _load();
+  }
+
+  void _onStoreChanged() {
+    if (mounted) setState(() {});
   }
 
   Future<void> _load() async {
@@ -49,6 +56,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
 
   @override
   void dispose() {
+    HistoryStore.instance.removeListener(_onStoreChanged);
     _searchCtrl.dispose();
     super.dispose();
   }

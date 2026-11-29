@@ -47,6 +47,12 @@ class ScanResult {
   /// overwritten by a later heuristic or by the cloud deep-check.
   final bool nameLocked;
 
+  /// Stable identity for one scan. The cloud deep-check is asynchronous, so
+  /// an answer can land after the result screen opened (or for a different
+  /// scan altogether); comparing timestamps was brittle — two screens must
+  /// match on this id instead.
+  final String? scanId;
+
   ScanResult({
     required this.timestamp,
     this.productName,
@@ -64,6 +70,7 @@ class ScanResult {
     this.ingredients = const [],
     this.outcome = ScanOutcome.ok,
     this.nameLocked = false,
+    this.scanId,
   });
 
   /// Copy with cloud/deep-check fields replaced — used when the cloud answer
@@ -94,7 +101,16 @@ class ScanResult {
         ingredients: ingredients,
         outcome: outcome,
         nameLocked: nameLocked ?? this.nameLocked,
+        scanId: scanId,
       );
+
+  /// True when [other] is this same scan record (id first, timestamp for
+  /// legacy rows written before scan ids existed).
+  bool isSameScan(ScanResult? other) {
+    if (other == null) return false;
+    if (scanId != null && other.scanId != null) return scanId == other.scanId;
+    return timestamp == other.timestamp;
+  }
 
   /// Title shown on cards and in the result header.
   ///

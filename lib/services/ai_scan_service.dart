@@ -45,10 +45,19 @@ class AiScanService {
   /// Live replacement ScanResult; listens update the open result screen.
   final ValueNotifier<ScanResult?> cloudResult = ValueNotifier(null);
 
+  /// Scan id the current deep-check belongs to. Screens use it to decide
+  /// whether the global [cloudPhase] describes THEIR scan.
+  String? cloudScanId;
+
+  int _scanCounter = 0;
+  String _nextScanId() =>
+      '${DateTime.now().microsecondsSinceEpoch}-${++_scanCounter}';
+
   /// Cloud deep-check the currently processed text, publishing the result
   /// both as a return value and through [cloudResult] so late subscribers
   /// (already-open screens) get the answer too.
-  Future<String?> runCloudDeepCheck(String ingredientsText) async {
+  Future<String?> runCloudDeepCheck(String ingredientsText, {String? scanId}) async {
+    cloudScanId = scanId;
     cloudPhase = CloudPhase.waiting;
     cloudError = '';
     cloudExplanation = null;
@@ -73,6 +82,7 @@ class AiScanService {
 
   /// Triase dari teks mentah (hasil OCR atau ketik manual).
   ScanResult scanFromText(String rawText) {
+    final scanId = _nextScanId();
     final cleaned = _cleanText(rawText);
     final range = _compositionRange(cleaned);
     final scope = range ?? cleaned;
@@ -96,6 +106,7 @@ class AiScanService {
     if (outcome != ScanOutcome.ok) {
       return ScanResult(
         timestamp: DateTime.now(),
+        scanId: scanId,
         productName: _guessProductName(cleaned),
         status: ScanStatus.aman,
         confidence: 0.0,
@@ -157,7 +168,8 @@ class AiScanService {
 
     return ScanResult(
       timestamp: DateTime.now(),
-      productName: _guessProductName(rawText),
+      scanId: scanId,
+      productName: _guessProductName(cleaned),
       status: status,
       confidence: confidence,
       issues: issues,
@@ -177,7 +189,12 @@ class AiScanService {
   /// the app always stays usable without the cloud path.
   Future<String?> cloudDeepCheck(String ingredientsText) async {
     try {
-      if (Firebase.apps.isEmpty) return null;
+      if (Firebase.apps.isEmpty) {
+        // Without this the UI kept showing the pending spinner forever: the
+        // deep-check was "done" (null) but no failure reason existed.
+        cloudError = 'firebase_unavailable';
+        return null;
+      }
       // Firebase AI Logic — Gemini via the Google AI backend.
       final ai = FirebaseAI.googleAI();
       final model = ai.generativeModel(

@@ -36,7 +36,21 @@ class _HomeScreenV2State extends State<HomeScreenV2> {
   @override
   void initState() {
     super.initState();
+    // History can change while this screen is hidden (a scan started from the
+    // Scan tab), so refresh on store events instead of only on init.
+    HistoryStore.instance.addListener(_onHistoryChanged);
     _refresh();
+  }
+
+  @override
+  void dispose() {
+    HistoryStore.instance.removeListener(_onHistoryChanged);
+    super.dispose();
+  }
+
+  void _onHistoryChanged() {
+    if (!mounted) return;
+    setState(() => _recent = HistoryStore.instance.all().take(2).toList());
   }
 
   Future<void> _refresh() async {
@@ -108,7 +122,8 @@ class _HomeScreenV2State extends State<HomeScreenV2> {
       AiScanService.instance.cloudResult.value =
           result.copyWith(productName: t('result.sampleName'));
       if (result.perluCloud) {
-        AiScanService.instance.runCloudDeepCheck(result.rawText ?? '');
+        AiScanService.instance
+            .runCloudDeepCheck(result.rawText ?? '', scanId: result.scanId);
       }
       if (!mounted) return;
       Navigator.of(context).push(

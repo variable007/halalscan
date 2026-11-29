@@ -39,7 +39,8 @@ class _ManualInputScreenState extends State<ManualInputScreen> {
     // the cloud path at all, so its pending hint could never resolve.
     AiScanService.instance.cloudResult.value = result;
     if (result.perluCloud) {
-      AiScanService.instance.runCloudDeepCheck(result.rawText ?? text);
+      AiScanService.instance
+          .runCloudDeepCheck(result.rawText ?? text, scanId: result.scanId);
     }
     if (mounted) {
       Navigator.of(context).pushReplacement(

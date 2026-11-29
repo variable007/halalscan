@@ -122,8 +122,8 @@ class _ProcessingScreenState extends State<ProcessingScreen> {
       if (text.isNotEmpty) {
         AiScanService.instance.cloudResult.value = result;
         setState(() => _cloudPhase = CloudPhase.waiting);
-        final explanation =
-            await AiScanService.instance.runCloudDeepCheck(text);
+        final explanation = await AiScanService.instance
+            .runCloudDeepCheck(text, scanId: result.scanId);
         if (!mounted) return;
         setState(() {
           _cloudPhase = explanation == null

@@ -1,0 +1,100 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'package:halalscan/models/scan_result.dart';
+import 'package:halalscan/screens/result_screen.dart';
+import 'package:halalscan/services/ai_scan_service.dart';
+import 'package:halalscan/services/history_store.dart';
+
+/// Regressions for the two open bugs in BUGS-v1.5.2.md:
+///  A) Recent/History never refreshed after a scan started from the Scan tab
+///     (they live in an IndexedStack and were only loaded in initState).
+///  B) The result screen kept showing "deep-check in progress" after the
+///     cloud check had already finished/failed.
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  ScanResult scan(String text) => AiScanService.instance.scanFromText(text);
+
+  setUp(() async {
+    SharedPreferences.setMockInitialValues({});
+    await HistoryStore.instance.clear();
+  });
+
+  group('A — history store drives every list', () {
+    test('add notifies listeners (Home/History refresh without navigation)',
+        () async {
+      var notifications = 0;
+      void listener() => notifications++;
+      HistoryStore.instance.addListener(listener);
+      addTearDown(() => HistoryStore.instance.removeListener(listener));
+
+      await HistoryStore.instance.add(scan('INGREDIENTS: Sugar, Salt'));
+      expect(notifications, 1);
+    });
+
+    test('the camera save + result-screen auto-save do not duplicate a scan',
+        () async {
+      final r = scan('INGREDIENTS: Sugar, Gelatin, E471');
+      await HistoryStore.instance.add(r);
+      await HistoryStore.instance.add(r); // ResultScreen._save on open
+      final all = await HistoryStore.instance.load();
+      expect(all.length, 1);
+    });
+
+    test('rename and delete notify too', () async {
+      final r = scan('INGREDIENTS: Sugar, Salt');
+      await HistoryStore.instance.add(r);
+      var notifications = 0;
+      void listener() => notifications++;
+      HistoryStore.instance.addListener(listener);
+      addTearDown(() => HistoryStore.instance.removeListener(listener));
+
+      await HistoryStore.instance.rename(r.timestamp, 'Biscuit');
+      await HistoryStore.instance.remove(r);
+      expect(notifications, 2);
+    });
+  });
+
+  group('B — cloud pending state matches reality', () {
+    testWidgets('failed deep-check renders the offline card, not a spinner',
+        (tester) async {
+      final r = scan('INGREDIENTS: Sugar, Gelatin, E471, Salt');
+      expect(r.perluCloud, isTrue);
+      AiScanService.instance.cloudScanId = r.scanId;
+      AiScanService.instance.cloudPhase = CloudPhase.failed;
+      addTearDown(() => AiScanService.instance.cloudPhase = CloudPhase.idle);
+
+      await tester.pumpWidget(MaterialApp(home: ResultScreen(result: r)));
+      await tester.pump();
+
+      expect(find.textContaining("You're offline"), findsOneWidget);
+      expect(find.byType(CircularProgressIndicator), findsNothing);
+    });
+
+    testWidgets('a late cloud answer replaces the pending hint',
+        (tester) async {
+      final r = scan('INGREDIENTS: Sugar, Gelatin, E471, Salt');
+      final svc = AiScanService.instance;
+      svc.cloudScanId = r.scanId;
+      svc.cloudPhase = CloudPhase.waiting;
+      svc.cloudResult.value = r;
+      addTearDown(() {
+        svc.cloudPhase = CloudPhase.idle;
+        svc.cloudResult.value = null;
+      });
+
+      await tester.pumpWidget(MaterialApp(home: ResultScreen(result: r)));
+      await tester.pump();
+
+      svc.cloudResult.value =
+          r.copyWith(cloudExplanation: 'Cloud says: check the gelatin.', cloudDone: true);
+      svc.cloudPhase = CloudPhase.done;
+      await tester.pump();
+
+      expect(find.textContaining('Cloud says'), findsOneWidget);
+      expect(find.byType(CircularProgressIndicator), findsNothing);
+    });
+  });
+}

@@ -112,9 +112,7 @@ class _ResultScreenState extends State<ResultScreen> {
 
   Widget _buildBody(ScanResult? live) {
     // Only adopt the live result when it belongs to THIS scan.
-    final ownLive = (live != null && live.timestamp == widget.result.timestamp)
-        ? live
-        : null;
+    final ownLive = widget.result.isSameScan(live) ? live : null;
     if (ownLive != null) _live = ownLive;
     final r = ownLive ?? widget.result;
     // User rename overrides whatever the heuristic produced (and survives the
@@ -429,7 +427,8 @@ class _ResultScreenState extends State<ResultScreen> {
                     ),
                     const SizedBox(height: 12),
                   ]
-                  else if (r.cloudError != null) ...[
+                  else if (r.cloudError != null && r.cloudError!.isNotEmpty ||
+                      _cloudSettledAsFailed(r)) ...[
                     Container(
                       padding: const EdgeInsets.all(13),
                       decoration: BoxDecoration(
@@ -457,7 +456,7 @@ class _ResultScreenState extends State<ResultScreen> {
                     ),
                     const SizedBox(height: 12),
                   ]
-                  else if (r.perluCloud && !r.cloudDone) ...[
+                  else if (r.perluCloud && !r.cloudDone && _cloudWaitingFor(r)) ...[
                     Container(
                       padding: const EdgeInsets.all(13),
                       decoration: BoxDecoration(
@@ -542,6 +541,30 @@ class _ResultScreenState extends State<ResultScreen> {
         ),
       ),
     );
+  }
+
+  /// The service tracks ONE deep-check at a time; its global phase only
+  /// describes this scan when the ids match (or the id is unknown for legacy
+  /// records).
+  bool _cloudBelongsTo(ScanResult r) {
+    final id = AiScanService.instance.cloudScanId;
+    if (id == null || r.scanId == null) return true;
+    return id == r.scanId;
+  }
+
+  /// Failed deep-check for THIS scan: show the offline card instead of a
+  /// spinner that never resolves (the old bug: cloud finished, UI kept
+  /// saying "deep-check in progress").
+  bool _cloudSettledAsFailed(ScanResult r) {
+    if (!r.perluCloud || r.cloudDone) return false;
+    if (!_cloudBelongsTo(r)) return true;
+    return AiScanService.instance.cloudPhase == CloudPhase.failed;
+  }
+
+  bool _cloudWaitingFor(ScanResult r) {
+    if (!_cloudBelongsTo(r)) return false;
+    final phase = AiScanService.instance.cloudPhase;
+    return phase == CloudPhase.waiting;
   }
 
   /// Tap-to-rename row under the product card. The title always comes from
