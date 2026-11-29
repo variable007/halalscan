@@ -57,12 +57,15 @@ dev_dependencies:
   flutter_launcher_icons: ^0.14.4
 
 # Launcher icon: adaptive Android icon from the HalalScan brand mark.
+# logo_icon.png is the mark flattened on brand green (legacy icon);
+# logo_icon_fg.png is the same mark with safe-zone padding for the adaptive
+# foreground, so round/squircle masks never clip the frame.
 flutter_launcher_icons:
-  image_path: "assets/images/logo.png"
+  image_path: "assets/images/logo_icon.png"
   android: true
   adaptive_icon_background: "#068061"
-  adaptive_icon_foreground: "assets/images/logo_mark.png"
-  adaptive_icon_monochrome: "assets/images/logo_mark.png"
+  adaptive_icon_foreground: "assets/images/logo_icon_fg.png"
+  adaptive_icon_monochrome: "assets/images/logo_icon_fg.png"
   min_sdk_android: 23
 
 # For information on the generic Dart part of this file, see the
