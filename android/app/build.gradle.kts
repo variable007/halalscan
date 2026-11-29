@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("dev.flutter.flutter-gradle-plugin")
@@ -14,12 +16,31 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
+    // Release credentials never live in the repository: read them from
+    // android/key.properties (gitignored, local machines) or from env vars
+    // (CI secrets). Without either, fall back to debug signing so a plain
+    // `flutter build apk` still works for contributors.
+    val keyProps = Properties().apply {
+        val f = rootProject.file("key.properties")
+        if (f.exists()) f.inputStream().use { load(it) }
+    }
+    val storePw = keyProps.getProperty("storePassword")
+        ?: System.getenv("KEYSTORE_STORE_PASSWORD")
+    val keyAliasValue = keyProps.getProperty("keyAlias")
+        ?: System.getenv("KEYSTORE_KEY_ALIAS")
+    val keyPw = keyProps.getProperty("keyPassword")
+        ?: System.getenv("KEYSTORE_KEY_PASSWORD")
+    val hasReleaseKey =
+        storePw != null && keyAliasValue != null && keyPw != null
+
     signingConfigs {
         create("release") {
-            storeFile = file("${project.rootDir}/app/halalscan-release.jks")
-            storePassword = "halalscan2026"
-            keyAlias = "halalscan-release"
-            keyPassword = "halalscan2026"
+            if (hasReleaseKey) {
+                storeFile = file("${project.rootDir}/app/halalscan-release.jks")
+                storePassword = storePw
+                keyAlias = keyAliasValue
+                keyPassword = keyPw
+            }
         }
     }
 
@@ -29,14 +50,22 @@ android {
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
-        signingConfig = signingConfigs.getByName("release")
+        signingConfig = if (hasReleaseKey) {
+            signingConfigs.getByName("release")
+        } else {
+            signingConfigs.getByName("debug")
+        }
     }
 
     buildTypes {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
-            signingConfig = signingConfigs.getByName("release")
+            signingConfig = if (hasReleaseKey) {
+                signingConfigs.getByName("release")
+            } else {
+                signingConfigs.getByName("debug")
+            }
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"

@@ -132,6 +132,10 @@ class HistoryStore extends ChangeNotifier {
         'ingredients': r.ingredients,
         'nameLocked': r.nameLocked,
         'scanId': r.scanId,
+        // Without these two, a failed capture ("no ingredient list") reloaded
+        // from History as a normal SAFE verdict.
+        'outcome': r.outcome.name,
+        'nutritionLikely': r.nutritionLikely,
         'issues': r.issues
             .map((i) => {
                   'name': i.name,
@@ -157,6 +161,11 @@ class HistoryStore extends ChangeNotifier {
         country: j['country'] as String?,
         nameLocked: j['nameLocked'] as bool? ?? false,
         scanId: j['scanId'] as String?,
+        outcome: ScanOutcome.values.firstWhere(
+          (o) => o.name == j['outcome'],
+          orElse: () => ScanOutcome.ok,
+        ),
+        nutritionLikely: j['nutritionLikely'] as bool? ?? false,
         ingredients: (j['ingredients'] as List<dynamic>? ?? [])
             .map((e) => e as String)
             .toList(),

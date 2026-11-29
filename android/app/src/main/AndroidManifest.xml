@@ -1,6 +1,10 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Firebase AI Logic deep-check; declared explicitly instead of relying on
+         library manifest merging. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
     <application
-        android:label="halalscan"
+        android:label="HalalScan"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

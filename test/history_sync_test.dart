@@ -97,4 +97,44 @@ void main() {
       expect(find.byType(CircularProgressIndicator), findsNothing);
     });
   });
+
+  group('C — persistence and save policy', () {
+    test('a failed capture keeps its outcome after a reload', () async {
+      final r = AiScanService.instance.scanFromText(
+        'INFORMASI NILAI GIZI\nTakaran Saji 25 g\nEnergi Total 120 kkal',
+      );
+      expect(r.outcome, isNot(ScanOutcome.ok));
+      await HistoryStore.instance.add(r);
+
+      final stored = (await HistoryStore.instance.load()).first;
+      // Before the fix, outcome defaulted to `ok` on reload, so a capture with
+      // no ingredient list reopened as a confident SAFE verdict.
+      expect(stored.outcome, r.outcome);
+      expect(stored.nutritionLikely, r.nutritionLikely);
+    });
+
+    testWidgets('a failed capture is never auto-saved to History',
+        (tester) async {
+      final r = AiScanService.instance.scanFromText(
+        'INFORMASI NILAI GIZI\nTakaran Saji 25 g\nEnergi Total 120 kkal',
+      );
+      await tester.pumpWidget(MaterialApp(home: ResultScreen(result: r)));
+      await tester.pump();
+
+      expect(await HistoryStore.instance.load(), isEmpty);
+      expect(find.text('Save to History'), findsNothing);
+    });
+
+    testWidgets('the Home sample does not pollute History', (tester) async {
+      final r = AiScanService.instance.scanFromText(
+        'INGREDIENTS: Sugar, Wheat Flour, Gelatin, E471, Salt',
+      );
+      await tester.pumpWidget(MaterialApp(
+        home: ResultScreen(result: r, autoSave: false),
+      ));
+      await tester.pump();
+
+      expect(await HistoryStore.instance.load(), isEmpty);
+    });
+  });
 }

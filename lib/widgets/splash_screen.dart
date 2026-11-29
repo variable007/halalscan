@@ -31,7 +31,7 @@ class _SplashScreenState extends State<SplashScreen> {
 
   static const _statuses = [
     'Preparing the local database…',
-    'Loading 200+ additive entries…',
+    'Loading the additive database…',
     'Starting on-device OCR…',
     'Almost ready…',
   ];
@@ -198,7 +198,7 @@ class _SplashScreenState extends State<SplashScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     _SplashCheck('On-device OCR ready — works offline'),
-                    _SplashCheck('200+ additive entries loaded locally'),
+                    _SplashCheck('Additive database ready offline'),
                     _SplashCheck('No account, no photo upload'),
                   ],
                 ),

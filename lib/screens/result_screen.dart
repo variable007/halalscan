@@ -15,10 +15,19 @@ import '../widgets/scan_tile.dart';
 /// "Bahan yang ditandai" (Gelatin, E471) + "12 bahan lainnya aman",
 /// tombol "Simpan ke Riwayat" hijau + "Pindai Ulang" outline.
 class ResultScreen extends StatefulWidget {
-  const ResultScreen({super.key, required this.result, this.onScanAgain});
+  const ResultScreen({
+    super.key,
+    required this.result,
+    this.onScanAgain,
+    this.autoSave = true,
+  });
 
   final ScanResult result;
   final VoidCallback? onScanAgain;
+
+  /// The sample run on Home is a demo and must NOT pollute History, but it
+  /// still opens the real result screen.
+  final bool autoSave;
 
   @override
   State<ResultScreen> createState() => _ResultScreenState();
@@ -95,8 +104,21 @@ class _ResultScreenState extends State<ResultScreen> {
   void initState() {
     super.initState();
     // Auto-save: every result the user opens lands in history, so nothing is
-    // lost when they forget the (previously manual) Save button.
-    _save();
+    // lost when they forget the (previously manual) Save button. A failed
+    // capture is not a verdict and is never saved.
+    if (widget.autoSave) {
+      _save();
+    } else {
+      _syncSavedFromHistory();
+    }
+  }
+
+  /// The sample opens the result without saving; still reflect reality if the
+  /// same scan is already in History.
+  Future<void> _syncSavedFromHistory() async {
+    final all = await HistoryStore.instance.load();
+    if (!mounted) return;
+    setState(() => _saved = all.any((x) => widget.result.isSameScan(x)));
   }
 
   @override
@@ -495,14 +517,16 @@ class _ResultScreenState extends State<ResultScreen> {
                   // The scan is saved automatically when the result opens,
                   // so there is no "Save" step to forget. The button now
                   // removes it again (undo).
-                  primaryBtn(
-                    _saved ? t('result.removeFromHistory') : t('result.save'),
-                    _saved ? _remove : _save,
-                    icon: _saved
-                        ? Icons.bookmark_remove_outlined
-                        : Icons.bookmark_add_outlined,
-                  ),
-                  const SizedBox(height: 10),
+                  if (r.outcome == ScanOutcome.ok) ...[
+                    primaryBtn(
+                      _saved ? t('result.removeFromHistory') : t('result.save'),
+                      _saved ? _remove : _save,
+                      icon: _saved
+                          ? Icons.bookmark_remove_outlined
+                          : Icons.bookmark_add_outlined,
+                    ),
+                    const SizedBox(height: 10),
+                  ],
                   _outlineBtn(t('result.scanAgain'),
                       widget.onScanAgain ??
                           () => Navigator.of(context).maybePop()),
@@ -725,6 +749,9 @@ class _ResultScreenState extends State<ResultScreen> {
     // Save the LIVE result so a cloud explanation that landed after this
     // screen opened is persisted too, not the frozen constructor argument.
     final base = _live ?? widget.result;
+    // A capture with no readable ingredient list has no verdict; saving it
+    // would put a SAFE-looking row in History forever.
+    if (base.outcome != ScanOutcome.ok) return;
     final toSave = (_name == null || _name!.isEmpty)
         ? base
         : base.copyWith(productName: _name, nameLocked: true);

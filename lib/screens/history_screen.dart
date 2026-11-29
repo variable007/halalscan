@@ -67,7 +67,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
         if (_filter != null && r.status != _filter) return false;
         if (_query.isEmpty) return true;
         final q = _query.toLowerCase();
-        final name = (r.productName ?? '').toLowerCase();
+        final name = r.displayTitle.toLowerCase();
         final ing = (r.rawText ?? '').toLowerCase();
         final flags = r.issues.map((i) => '${i.name} ${i.reason}').join(' ');
         return name.contains(q) ||

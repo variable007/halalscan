@@ -61,7 +61,7 @@ const Map<String, String> _strings = {
   'settings.aiSection': 'AI path',
   'settings.onDevice': '🟢 On-device',
   'settings.onDeviceBadge': 'READY · OFFLINE',
-  'settings.onDeviceSub': 'OCR + local additive database (200+ entries).',
+  'settings.onDeviceSub': 'OCR + local additive database, on this device.',
   'settings.deepCheck': '☁️ Deep-check',
   'settings.deepCheckBadge': 'GEMINI CLOUD',
   'settings.deepCheckSub':
@@ -116,7 +116,7 @@ const Map<String, String> _strings = {
   'proc.step1': 'Reading ingredient list',
   'proc.step1Sub': '{n} ingredients read from the photo, on-device',
   'proc.step2': 'On-device triage',
-  'proc.step2Sub': 'matched against 200+ local additive entries',
+  'proc.step2Sub': 'matched against the local additive database',
   'proc.step3': 'Cloud deep-check — waiting',
   'proc.step3Done': 'Cloud deep-check — done',
   'proc.step3Failed': 'Cloud deep-check — unavailable',

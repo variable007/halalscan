@@ -36,6 +36,19 @@ jobs:
           echo "$KEYSTORE_B64" | base64 -d > android/app/halalscan-release.jks
           echo "$GSERVICES_B64" | base64 -d > android/app/google-services.json
 
+      - name: Release signing config
+        env:
+          KEYSTORE_STORE_PASSWORD: ${{ secrets.KEYSTORE_STORE_PASSWORD }}
+          KEYSTORE_KEY_ALIAS: ${{ secrets.KEYSTORE_KEY_ALIAS }}
+          KEYSTORE_KEY_PASSWORD: ${{ secrets.KEYSTORE_KEY_PASSWORD }}
+        run: |
+          cat > android/key.properties <<EOF
+          storePassword=$KEYSTORE_STORE_PASSWORD
+          keyPassword=$KEYSTORE_KEY_PASSWORD
+          keyAlias=$KEYSTORE_KEY_ALIAS
+          storeFile=../app/halalscan-release.jks
+          EOF
+
       - name: Pub get
         run: flutter pub get
 

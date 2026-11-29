@@ -130,6 +130,7 @@ class _HomeScreenV2State extends State<HomeScreenV2> {
         MaterialPageRoute(
           builder: (_) => ResultScreen(
             result: result.copyWith(productName: t('result.sampleName')),
+            autoSave: false,
           ),
         ),
       );
