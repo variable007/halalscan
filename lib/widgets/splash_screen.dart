@@ -27,7 +27,6 @@ class _SplashScreenState extends State<SplashScreen> {
   static const _ink = Color(0xFFEAF4EC);
   static const _inkSoft = Color(0xFFA9C8B4);
   static const _inkFaint = Color(0xFF7FA48D);
-  static const _tileGreen = Color(0xFF0B8A5F);
 
   static const _statuses = [
     'Preparing the local database…',
@@ -116,23 +115,13 @@ class _SplashScreenState extends State<SplashScreen> {
               child: Column(
             children: [
               const SizedBox(height: 40),
-              Container(
-                width: 84,
-                height: 84,
-                decoration: BoxDecoration(
-                  color: _tileGreen,
-                  borderRadius: BorderRadius.circular(26),
-                  boxShadow: const [
-                    BoxShadow(
-                      color: Color(0x59000000),
-                      blurRadius: 36,
-                      offset: Offset(0, 18),
-                    ),
-                  ],
-                ),
-                padding: const EdgeInsets.all(16),
-                child: Image.asset('assets/images/logo_mark.png',
-                    fit: BoxFit.contain),
+              // Transparent mark straight on the splash background: the PNG has
+              // no background of its own, so no tile/border is drawn behind it.
+              Image.asset(
+                'assets/images/logo_mark.png',
+                width: 132,
+                height: 132,
+                fit: BoxFit.contain,
               ),
               const SizedBox(height: 20),
               Text('HalalScan',

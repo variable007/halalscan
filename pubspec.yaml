@@ -1,5 +1,5 @@
 name: halalscan
-description: "A new Flutter project."
+description: "Hybrid-AI halal ingredient scanner: on-device OCR + additive screening, Gemini deep-check via Firebase AI Logic."
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev

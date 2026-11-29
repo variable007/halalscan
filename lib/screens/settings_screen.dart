@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../app_info.dart';
 import '../services/history_store.dart';
 import '../services/hybrid_ai_service.dart';
 import '../services/l10n.dart';
@@ -211,13 +212,22 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   children: [
                       Row(
                         children: [
-                          ClipRRect(
-                            borderRadius: BorderRadius.circular(8),
-                            child: Image.asset('assets/images/logo_mark.png',
-                                width: 26, height: 26, fit: BoxFit.cover),
+                          // The mark is transparent white, so it needs a green
+                          // chip behind it on a light card.
+                          Container(
+                            width: 26,
+                            height: 26,
+                            padding: const EdgeInsets.all(3),
+                            decoration: BoxDecoration(
+                              color: Tok.emSolid,
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: Image.asset(
+                                'assets/images/logo_mark.png',
+                                fit: BoxFit.contain),
                           ),
                           const SizedBox(width: 8),
-                          Text('HalalScan v1.5.2',
+                          Text('HalalScan v$kAppVersion',
                             style: tx(
                                 size: 12.5,
                                 weight: FontWeight.w700,
