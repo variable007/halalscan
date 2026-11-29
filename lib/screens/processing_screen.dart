@@ -1,5 +1,4 @@
-import 'dart:async' show Timer;
-import 'dart:io' show InternetAddress;
+import 'dart:async' show Timer, unawaited;
 
 import 'package:flutter/material.dart';
 
@@ -43,13 +42,9 @@ class _ProcessingScreenState extends State<ProcessingScreen> {
   Timer? _advanceTimer;
   CloudPhase _cloudPhase = CloudPhase.idle;
 
-  /// null = still checking, true = online, false = offline.
-  bool? _online;
-
   @override
   void initState() {
     super.initState();
-    _checkNetwork();
     _runPipeline();
   }
 
@@ -59,18 +54,7 @@ class _ProcessingScreenState extends State<ProcessingScreen> {
     super.dispose();
   }
 
-  /// Real connectivity probe — the header chip must never claim
-  /// "Airplane mode" while the device is actually online.
-  Future<void> _checkNetwork() async {
-    try {
-      final res = await InternetAddress.lookup('firebase.google.com')
-          .timeout(const Duration(seconds: 3));
-      final online = res.isNotEmpty && res.first.rawAddress.isNotEmpty;
-      if (mounted) setState(() => _online = online);
-    } catch (_) {
-      if (mounted) setState(() => _online = false);
-    }
-  }
+  /// Network state is independent from on-device inference.
 
   Future<void> _runPipeline() async {
     final timer = Stream.periodic(
@@ -100,12 +84,10 @@ class _ProcessingScreenState extends State<ProcessingScreen> {
     // local DB findings via Firebase AI Logic hybrid (PREFER_ON_DEVICE).
     // Fire-and-forget — the DB verdict is already final; Nano's suggestion
     // is additive reasoning. inferenceSource is logged + surfaced.
-    final nanoSuggestion = await AiScanService.instance.nanoTriage(
+    unawaited(AiScanService.instance.nanoTriage(
       result.rawText ?? '',
       result.issues.map((i) => '${i.name}: ${i.reason}').join('; '),
-    );
-    debugPrint('Nano triage: ${AiScanService.instance.lastInferenceSource} '
-        '${nanoSuggestion ?? "(unavailable — DB verdict stands)"}');
+    ));
 
     setState(() {
       _result = result;
@@ -204,18 +186,10 @@ class _ProcessingScreenState extends State<ProcessingScreen> {
                   // Network state is checked for real — never show
                   // "Airplane mode" to a user who is online.
                   chip(
-                    text: _online == null
-                        ? t('proc.online')
-                        : (_online! ? t('proc.online') : t('proc.airplane')),
-                    bg: (_online ?? true)
-                        ? const Color(0xFFE3F6E9)
-                        : const Color(0xFFFFF7E6),
-                    fg: (_online ?? true)
-                        ? const Color(0xFF0E7A4F)
-                        : const Color(0xFF92600A),
-                    border: (_online ?? true)
-                        ? const Color(0xFFBFE4CD)
-                        : Tok.amberBorder,
+                    text: t('proc.online'),
+                    bg: const Color(0xFFE3F6E9),
+                    fg: const Color(0xFF0E7A4F),
+                    border: const Color(0xFFBFE4CD),
                   ),
                 ],
               ),

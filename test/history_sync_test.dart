@@ -69,7 +69,7 @@ void main() {
       await tester.pumpWidget(MaterialApp(home: ResultScreen(result: r)));
       await tester.pump();
 
-      expect(find.textContaining("You're offline"), findsOneWidget);
+      expect(find.textContaining('Cloud deep-check unavailable'), findsOneWidget);
       expect(find.byType(CircularProgressIndicator), findsNothing);
     });
 
@@ -158,6 +158,29 @@ void main() {
       // about — the previous code showed the offline card by default.
       expect(find.byType(CircularProgressIndicator), findsNothing);
       expect(find.textContaining("You're offline"), findsNothing);
+    });
+
+    test('safe readable composition requests cloud review', () {
+      final r = scan('INGREDIENTS: Sugar, Salt, Wheat flour');
+      expect(r.status, ScanStatus.aman);
+      expect(r.outcome, ScanOutcome.ok);
+      expect(r.perluCloud, isTrue);
+    });
+
+    testWidgets('failed cloud run publishes settled state', (tester) async {
+      final r = scan('INGREDIENTS: Sugar, Salt');
+      final svc = AiScanService.instance;
+      svc.cloudResult.value = r;
+      addTearDown(() {
+        svc.cloudPhase = CloudPhase.idle;
+        svc.cloudResult.value = null;
+      });
+      await tester.pumpWidget(MaterialApp(home: ResultScreen(result: r)));
+      await tester.pump();
+      await svc.runCloudDeepCheck('Sugar, Salt', scanId: r.scanId);
+      await tester.pump();
+      expect(find.textContaining('Cloud deep-check unavailable'), findsOneWidget);
+      expect(find.byType(CircularProgressIndicator), findsNothing);
     });
   });
 }

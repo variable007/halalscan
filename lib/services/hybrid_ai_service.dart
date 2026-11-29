@@ -52,7 +52,7 @@ class HybridAiService {
         'ingredients': ingredientsText,
         'findings': localDbFindings,
       })
-          .timeout(const Duration(seconds: 20));
+          .timeout(const Duration(seconds: 5));
       lastInferenceSource =
           res?['inferenceSource'] as String? ?? 'UNKNOWN';
       debugPrint('hybridInference source=$lastInferenceSource');

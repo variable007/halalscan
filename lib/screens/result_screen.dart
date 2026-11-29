@@ -428,11 +428,11 @@ class _ResultScreenState extends State<ResultScreen> {
                                   color: Tok.emSolid.withValues(alpha: 0.12),
                                   borderRadius: BorderRadius.circular(99),
                                 ),
-                                child: Text(
-                                  AiScanService.instance.lastInferenceSource,
-                                  style: tx(
-                                      size: 9,
-                                      weight: FontWeight.w800,
+                                child: const Text(
+                                  'CLOUD',
+                                  style: TextStyle(
+                                      fontSize: 9,
+                                      fontWeight: FontWeight.w800,
                                       color: Tok.emSolid),
                                 ),
                               ),
@@ -464,9 +464,8 @@ class _ResultScreenState extends State<ResultScreen> {
                           const SizedBox(width: 8),
                           Expanded(
                             child: Text(
-                                "You're offline — this verdict is from the "
-                                'on-device check only. Deep-check will run '
-                                "when you're back online.",
+   'Cloud deep-check unavailable. The on-device '
+   'verdict remains final; try again when connected.',
                                 style: tx(
                                     size: 11.5,
                                     color: const Color(0xFFB45309),

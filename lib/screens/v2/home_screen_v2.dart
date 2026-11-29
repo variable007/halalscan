@@ -1,3 +1,5 @@
+import 'dart:async' show unawaited;
+
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
@@ -128,10 +130,10 @@ class _HomeScreenV2State extends State<HomeScreenV2> {
       // Same on-device Nano triage the camera path runs, so the hybrid badge
       // on the result screen is populated for the sample too. The DB verdict
       // is already final; a null answer just means Nano is unavailable.
-      await AiScanService.instance.nanoTriage(
+      unawaited(AiScanService.instance.nanoTriage(
         result.rawText ?? '',
         result.issues.map((i) => '${i.name}: ${i.reason}').join('; '),
-      );
+      ));
       if (!mounted) return;
       Navigator.of(context).push(
         MaterialPageRoute(

@@ -50,6 +50,9 @@ class AiScanService {
   /// whether the global [cloudPhase] describes THEIR scan.
   String? cloudScanId;
 
+  // Ignore late responses from older scans.
+  int _cloudRequest = 0;
+
   int _scanCounter = 0;
   String _nextScanId() =>
       '${DateTime.now().microsecondsSinceEpoch}-${++_scanCounter}';
@@ -58,13 +61,18 @@ class AiScanService {
   /// both as a return value and through [cloudResult] so late subscribers
   /// (already-open screens) get the answer too.
   Future<String?> runCloudDeepCheck(String ingredientsText, {String? scanId}) async {
+    final request = ++_cloudRequest;
     cloudScanId = scanId;
     cloudPhase = CloudPhase.waiting;
     cloudError = '';
     cloudExplanation = null;
     final explanation = await cloudDeepCheck(ingredientsText);
+    if (request != _cloudRequest) return explanation;
     if (explanation == null) {
       cloudPhase = CloudPhase.failed;
+      cloudResult.value = cloudResult.value?.copyWith(
+        cloudError: cloudError.isEmpty ? 'cloud_unavailable' : cloudError,
+      );
     } else {
       cloudPhase = CloudPhase.done;
       cloudExplanation = explanation;
@@ -166,7 +174,7 @@ class AiScanService {
         ? 0.30
         : (0.45 + 0.5 * known / merged.length).clamp(0.30, 0.95);
 
-    final perluCloud = status != ScanStatus.aman || confidence < 0.70;
+    final perluCloud = outcome == ScanOutcome.ok;
 
     return ScanResult(
       timestamp: DateTime.now(),
@@ -213,7 +221,7 @@ class AiScanService {
           'Product label text captured from the device:\n\n'
           '$ingredientsText',
         ),
-      ]);
+      ]).timeout(const Duration(seconds: 15));
       return response.text;
     } catch (e) {
       cloudError = e.toString();
@@ -501,7 +509,9 @@ class AiScanService {
     final re = RegExp(r'([IZO1Ee]?\s?E\s?[Z0O1I6]?\s?\d{2,4}[a-z]?)');
     for (final m in re.allMatches(text)) {
       var cand = m.group(1)!.toUpperCase().replaceAll(RegExp(r'\s'), '');
-      if (cand.startsWith('I') || cand.startsWith('1')) cand = cand.substring(1);
+      if (cand.startsWith('I') || cand.startsWith('1')) {
+        cand = cand.substring(1);
+      }
       cand = cand.replaceAll('Z', '2').replaceAll('O', '0').replaceAll('I', '1');
       if (!RegExp(r'^E\d{3,4}$').hasMatch(cand)) continue;
       if (seen.add(cand)) codes.add(cand);

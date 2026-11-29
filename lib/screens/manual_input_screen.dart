@@ -1,3 +1,5 @@
+import 'dart:async' show unawaited;
+
 import 'package:flutter/material.dart';
 
 import '../services/ai_scan_service.dart';
@@ -47,10 +49,10 @@ class _ManualInputScreenState extends State<ManualInputScreen> {
     // half-wired. Fire it before navigating so lastInferenceSource is set when
     // the result screen first builds; the DB verdict is already final, so a
     // null answer (Nano unavailable) is harmless.
-    await AiScanService.instance.nanoTriage(
+    unawaited(AiScanService.instance.nanoTriage(
       result.rawText ?? text,
       result.issues.map((i) => '${i.name}: ${i.reason}').join('; '),
-    );
+    ));
     if (mounted) {
       Navigator.of(context).pushReplacement(
         MaterialPageRoute(builder: (_) => ResultScreen(result: result)),
